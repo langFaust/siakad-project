@@ -132,6 +132,10 @@ siakad-mvc/
 │   ├── schema.sql              # Skema database (hasil adaptasi migration)
 │   ├── seed.sql                # Data awal + akun demo
 │   └── install.php             # Installer database
+├── docs/                       # Dokumentasi ERD & LRS
+│   ├── ERD-LRS.md              # Penjelasan lengkap ERD + LRS
+│   ├── erd.mmd / erd.png / erd.svg
+│   └── lrs.dot / lrs.png / lrs.svg
 ├── public/                     # Satu-satunya folder yang diakses browser
 │   ├── assets/                 # CSS & JS
 │   ├── .htaccess               # Rewrite ke index.php
@@ -139,6 +143,16 @@ siakad-mvc/
 ├── index.php                   # Redirect ke public/
 └── README.md
 ```
+
+## Dokumentasi ERD & LRS
+
+Dokumentasi struktur database tersedia di:
+
+- [`docs/ERD-LRS.md`](docs/ERD-LRS.md) — penjelasan ERD, LRS, relasi, dan kamus data.
+- [`docs/erd.png`](docs/erd.png) — gambar ERD.
+- [`docs/lrs.png`](docs/lrs.png) — gambar LRS.
+
+Sumber diagram juga disertakan (`docs/erd.mmd` untuk Mermaid dan `docs/lrs.dot` untuk Graphviz) agar mudah diedit dan dirender ulang.
 
 ## Alur MVC
 
