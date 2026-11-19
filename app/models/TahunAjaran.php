@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+use App\Core\Model;
+
+class TahunAjaran extends Model
+{
+    protected static string $table = 'tahun_ajaran';
+    protected static string $primaryKey = 'kode_tahun_ajaran';
+    protected static array $fillable = ['kode_tahun_ajaran', 'tahun_mulai', 'tahun_selesai'];
+
+    public static function search(?string $keyword): array
+    {
+        $keyword = trim((string) $keyword);
+
+        if ($keyword === '') {
+            return static::all('tahun_mulai ASC');
+        }
+
+        return Database::fetchAll(
+            'SELECT * FROM tahun_ajaran
+             WHERE tahun_mulai LIKE ? OR tahun_selesai LIKE ? OR kode_tahun_ajaran LIKE ?
+             ORDER BY tahun_mulai ASC',
+            ['%' . $keyword . '%', '%' . $keyword . '%', '%' . $keyword . '%']
+        );
+    }
+
+    public static function options(): array
+    {
+        $rows = Database::fetchAll(
+            'SELECT kode_tahun_ajaran, tahun_mulai, tahun_selesai FROM tahun_ajaran ORDER BY tahun_mulai ASC'
+        );
+        $options = [];
+
+        foreach ($rows as $row) {
+            $options[(string) $row['kode_tahun_ajaran']] = $row['tahun_mulai'] . '/' . $row['tahun_selesai'];
+        }
+
+        return $options;
+    }
+}

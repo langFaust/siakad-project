@@ -1,0 +1,275 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Ambil nilai dari file konfigurasi. Mendukung dot notation: config('database.host').
+ */
+function config(?string $key = null, mixed $default = null): mixed
+{
+    static $config = null;
+
+    if ($config === null) {
+        $config = require APP_PATH . '/config/config.php';
+    }
+
+    if ($key === null) {
+        return $config;
+    }
+
+    $value = $config;
+
+    foreach (explode('.', $key) as $segment) {
+        if (!is_array($value) || !array_key_exists($segment, $value)) {
+            return $default;
+        }
+
+        $value = $value[$segment];
+    }
+
+    return $value;
+}
+
+/**
+ * Escape output agar aman dari XSS.
+ */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Buat URL absolut berdasarkan BASE_URL aplikasi.
+ */
+function url(string $path = ''): string
+{
+    $path = '/' . ltrim($path, '/');
+
+    return BASE_URL . ($path === '/' ? '' : $path);
+}
+
+/**
+ * URL untuk file di folder public/assets.
+ */
+function asset(string $path): string
+{
+    return url('assets/' . ltrim($path, '/'));
+}
+
+/**
+ * Path yang sedang dibuka, tanpa BASE_URL. Contoh: "siswa/create".
+ */
+function current_path(): string
+{
+    $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $uri = is_string($uri) ? $uri : '/';
+
+    if (BASE_URL !== '' && str_starts_with($uri, BASE_URL)) {
+        $uri = substr($uri, strlen(BASE_URL));
+    }
+
+    return trim($uri, '/');
+}
+
+/**
+ * Kelas CSS "active" untuk menu sidebar.
+ */
+function nav_active(string $path): string
+{
+    $current = current_path();
+
+    if ($path === '') {
+        return $current === '' || $current === 'dashboard' ? 'active' : '';
+    }
+
+    return $current === $path || str_starts_with($current, $path . '/') ? 'active' : '';
+}
+
+/**
+ * Simpan atau ambil flash message. flash('kunci') untuk membaca, flash('kunci', $nilai) untuk menyimpan.
+ */
+function flash(string $key, mixed $value = null): mixed
+{
+    if (func_num_args() === 2) {
+        $_SESSION['_flash'][$key] = $value;
+
+        return null;
+    }
+
+    $value = $_SESSION['_flash'][$key] ?? null;
+    unset($_SESSION['_flash'][$key]);
+
+    return $value;
+}
+
+/**
+ * CSRF token untuk session aktif.
+ */
+function csrf_token(): string
+{
+    if (empty($_SESSION['_csrf'])) {
+        $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['_csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
+}
+
+/**
+ * Validasi token CSRF untuk seluruh request POST.
+ */
+function verify_csrf(): void
+{
+    $token = $_POST['_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+        http_response_code(419);
+        exit('<h1>419</h1><p>Session kedaluwarsa. Silakan muat ulang halaman.</p>');
+    }
+}
+
+/**
+ * Data user yang sedang login (dari session).
+ */
+function auth_user(): ?array
+{
+    return $_SESSION['auth'] ?? null;
+}
+
+function auth_check(): bool
+{
+    return isset($_SESSION['auth']['id']);
+}
+
+/**
+ * Role user yang sedang login: admin, guru, atau siswa.
+ */
+function auth_role(): ?string
+{
+    $role = $_SESSION['auth']['role'] ?? null;
+
+    return is_string($role) && $role !== '' ? $role : null;
+}
+
+/**
+ * Halaman login untuk masing-masing role.
+ */
+function role_login_path(string $role): string
+{
+    return match ($role) {
+        'guru'  => 'login/guru',
+        'siswa' => 'login/siswa',
+        default => 'login',
+    };
+}
+
+/**
+ * Halaman utama (dashboard) untuk masing-masing role.
+ */
+function role_home(string $role): string
+{
+    return match ($role) {
+        'guru'  => 'guru/dashboard',
+        'siswa' => 'siswa/dashboard',
+        default => 'dashboard',
+    };
+}
+
+function role_label(?string $role): string
+{
+    return match ($role) {
+        'guru'  => 'Guru',
+        'siswa' => 'Siswa',
+        'admin' => 'Administrator',
+        default => 'Pengguna',
+    };
+}
+
+/**
+ * Nilai akhir: tugas 30%, UTS 30%, UAS 40%.
+ * Mengembalikan null jika salah satu komponen belum diisi.
+ */
+function nilai_akhir(mixed $tugas, mixed $uts, mixed $uas): ?float
+{
+    if ($tugas === null || $tugas === '' || $uts === null || $uts === '' || $uas === null || $uas === '') {
+        return null;
+    }
+
+    return round(((float) $tugas * 0.30) + ((float) $uts * 0.30) + ((float) $uas * 0.40), 2);
+}
+
+function predikat(mixed $nilai): string
+{
+    if ($nilai === null || $nilai === '') {
+        return '-';
+    }
+
+    $nilai = (float) $nilai;
+
+    return $nilai >= 85 ? 'A' : ($nilai >= 75 ? 'B' : ($nilai >= 65 ? 'C' : 'D'));
+}
+
+/**
+ * Kelas CSS badge untuk status absensi.
+ */
+function status_class(string $status): string
+{
+    return match ($status) {
+        'Hadir' => 'green',
+        'Izin'  => 'amber',
+        'Sakit' => 'blue',
+        default => 'red',
+    };
+}
+
+/**
+ * Nilai lama input form.
+ */
+function old_value(array $old, array $item, string $field, mixed $default = ''): mixed
+{
+    return $old[$field] ?? $item[$field] ?? $default;
+}
+
+function selected_if(mixed $value, mixed $expected): string
+{
+    return (string) $value === (string) $expected ? 'selected' : '';
+}
+
+/**
+ * Pesan error di bawah field form.
+ */
+function field_error(array $errors, string $field): string
+{
+    if (!isset($errors[$field])) {
+        return '';
+    }
+
+    return '<div class="invalid-feedback d-block">' . e($errors[$field]) . '</div>';
+}
+
+/**
+ * Format tanggal Indonesia: 2026-09-26 -> 26 Sep 2026.
+ */
+function format_date(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '-';
+    }
+
+    $bulan = [
+        1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+
+    $timestamp = strtotime($date);
+
+    if ($timestamp === false) {
+        return $date;
+    }
+
+    return date('d', $timestamp) . ' ' . $bulan[(int) date('n', $timestamp)] . ' ' . date('Y', $timestamp);
+}

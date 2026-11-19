@@ -1,0 +1,30 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor / IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Logs & temporary files
+*.log
+*.tmp
+/tmp/
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Local environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build / cache
+.cache/
+*.cache
