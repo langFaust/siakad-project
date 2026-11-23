@@ -51,8 +51,6 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 | 18 | `guru` | `users` | 0..1 : 0..1 | `users.kode_guru` | Akun guru opsional, satu akun untuk satu guru. |
 | 19 | `siswa` | `users` | 0..1 : 0..1 | `users.nis` | Akun siswa opsional, satu akun untuk satu siswa. |
 
-Catatan: tabel `modul` belum memiliki relasi ke tabel lain. Tabel ini tetap dipertahankan karena merupakan bagian dari master data aplikasi.
-
 ---
 
 ## 2. Logical Record Structure (LRS)
@@ -84,15 +82,6 @@ Catatan: tabel `modul` belum memiliki relasi ke tabel lain. Tabel ini tetap dipe
 | 3 | `nip` | `VARCHAR(255)` | UK | Nomor Induk Pegawai, harus unik. |
 | 4 | `jenis_kelamin` | `ENUM('Laki-laki', 'Perempuan')` | - | Jenis kelamin guru. |
 | 5 | `tanggal_lahir` | `DATE` | - | Tanggal lahir guru. |
-
-#### Tabel `modul`
-
-| No | Field | Tipe | Key | Keterangan |
-|---|---|---|---|---|
-| 1 | `kode_modul` | `VARCHAR(20)` | PK | Kode unik modul. |
-| 2 | `nama_modul` | `VARCHAR(255)` | - | Nama modul. |
-
-> Tabel `modul` belum terhubung ke tabel lain pada skema saat ini.
 
 #### Tabel `kelas`
 

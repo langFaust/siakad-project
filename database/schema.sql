@@ -4,7 +4,6 @@
 --
 -- Primary key menggunakan kode bisnis (bukan id auto increment):
 --   jurusan         -> kode_jurusan
---   modul           -> kode_modul
 --   guru            -> kode_guru
 --   kelas           -> kode_kelas
 --   siswa           -> nis
@@ -42,7 +41,6 @@ DROP TABLE IF EXISTS `kelas`;
 DROP TABLE IF EXISTS `mata_pelajaran`;
 DROP TABLE IF EXISTS `tahun_ajaran`;
 DROP TABLE IF EXISTS `semester`;
-DROP TABLE IF EXISTS `modul`;
 DROP TABLE IF EXISTS `guru`;
 DROP TABLE IF EXISTS `jurusan`;
 
@@ -72,17 +70,6 @@ CREATE TABLE `guru` (
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_guru`),
     UNIQUE KEY `guru_nip_unique` (`nip`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- modul (PK: kode_modul)
--- ---------------------------------------------------------------------------
-CREATE TABLE `modul` (
-    `kode_modul` VARCHAR(20) NOT NULL,
-    `nama_modul` VARCHAR(255) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
-    PRIMARY KEY (`kode_modul`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

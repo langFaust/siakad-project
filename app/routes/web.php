@@ -62,13 +62,6 @@ $router->get('/jurusan/{kode}/edit', 'JurusanController@edit');
 $router->post('/jurusan/{kode}', 'JurusanController@update');
 $router->post('/jurusan/{kode}/delete', 'JurusanController@destroy');
 
-$router->get('/modul', 'ModulController@index');
-$router->get('/modul/create', 'ModulController@create');
-$router->post('/modul', 'ModulController@store');
-$router->get('/modul/{kode}/edit', 'ModulController@edit');
-$router->post('/modul/{kode}', 'ModulController@update');
-$router->post('/modul/{kode}/delete', 'ModulController@destroy');
-
 $router->get('/guru', 'GuruController@index');
 $router->get('/guru/create', 'GuruController@create');
 $router->post('/guru', 'GuruController@store');

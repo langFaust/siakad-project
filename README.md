@@ -12,7 +12,6 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
 - **Portal siswa**: jadwal pelajaran, daftar tugas, nilai, dan riwayat absensi.
 - CRUD lengkap untuk:
   - Jurusan
-  - Modul
   - Guru
   - Kelas
   - Siswa
@@ -199,7 +198,6 @@ Skema di `database/schema.sql` mengikuti migration `siakad-kel3`, dengan penyesu
 | Tabel | Primary Key |
 |---|---|
 | `jurusan` | `kode_jurusan` |
-| `modul` | `kode_modul` |
 | `guru` | `kode_guru` |
 | `kelas` | `kode_kelas` |
 | `siswa` | `nis` |

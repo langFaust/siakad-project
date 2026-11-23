@@ -16,11 +16,6 @@ INSERT INTO `jurusan` (`kode_jurusan`, `nama_jurusan`, `created_at`, `updated_at
 ('JUR-TKJ', 'Teknik Komputer dan Jaringan', NOW(), NOW()),
 ('JUR-DKV', 'Desain Komunikasi Visual', NOW(), NOW());
 
-INSERT INTO `modul` (`kode_modul`, `nama_modul`, `created_at`, `updated_at`) VALUES
-('MDL-WEB', 'Pemrograman Web', NOW(), NOW()),
-('MDL-DB', 'Basis Data', NOW(), NOW()),
-('MDL-JAR', 'Jaringan Komputer', NOW(), NOW());
-
 INSERT INTO `guru` (`kode_guru`, `nama_guru`, `nip`, `jenis_kelamin`, `tanggal_lahir`, `created_at`, `updated_at`) VALUES
 ('G-001', 'Budi Santoso, S.Kom.', '198501012010011001', 'Laki-laki', '1985-01-01', NOW(), NOW()),
 ('G-002', 'Siti Aminah, S.Pd.', '198705122011012002', 'Perempuan', '1987-05-12', NOW(), NOW()),

@@ -42,9 +42,6 @@ $appName = (string) config('app.name', 'SIAKAD');
                 <a class="nav-link <?= nav_active('jurusan') ?>" href="<?= e(url('jurusan')) ?>">
                     <i class="fa-solid fa-sitemap"></i> Jurusan
                 </a>
-                <a class="nav-link <?= nav_active('modul') ?>" href="<?= e(url('modul')) ?>">
-                    <i class="fa-solid fa-cubes"></i> Modul
-                </a>
                 <a class="nav-link <?= nav_active('guru') ?>" href="<?= e(url('guru')) ?>">
                     <i class="fa-solid fa-chalkboard-user"></i> Guru
                 </a>

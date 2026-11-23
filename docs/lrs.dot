@@ -55,15 +55,6 @@ digraph LRS {
                 <TR><TD ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD><TD ALIGN="CENTER"> </TD></TR>
             </TABLE>>];
 
-        modul [label=<
-            <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3">
-                <TR><TD COLSPAN="3" BGCOLOR="#1e3a8a"><FONT COLOR="white"><B>modul</B></FONT></TD></TR>
-                <TR><TD ALIGN="LEFT"><U>kode_modul</U></TD><TD ALIGN="LEFT">VARCHAR(20)</TD><TD ALIGN="CENTER">PK</TD></TR>
-                <TR><TD ALIGN="LEFT">nama_modul</TD><TD ALIGN="LEFT">VARCHAR(255)</TD><TD ALIGN="CENTER"> </TD></TR>
-                <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD><TD ALIGN="CENTER"> </TD></TR>
-                <TR><TD ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD><TD ALIGN="CENTER"> </TD></TR>
-            </TABLE>>];
-
         mata_pelajaran [label=<
             <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3">
                 <TR><TD COLSPAN="3" BGCOLOR="#1e3a8a"><FONT COLOR="white"><B>mata_pelajaran</B></FONT></TD></TR>
