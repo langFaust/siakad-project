@@ -76,7 +76,6 @@ class GuruController extends Controller
         }
 
         $data = $this->formData();
-        $data['kode_guru'] = $kode;
         $errors = $this->validate($data, $this->rules(), $kode);
 
         if ($errors !== []) {

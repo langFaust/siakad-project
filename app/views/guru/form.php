@@ -40,16 +40,17 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
                 type="text"
                 id="kode_guru"
                 name="kode_guru"
-                class="<?= $inputClass ?> <?= isset($errors['kode_guru']) ? $inputInvalid : $inputNormal ?> <?= $isEdit ? 'cursor-not-allowed bg-gray-50 text-gray-500' : '' ?>"
+                class="<?= $inputClass ?> <?= isset($errors['kode_guru']) ? $inputInvalid : $inputNormal ?>"
                 value="<?= e(old_value($old, $item ?? [], 'kode_guru')) ?>"
-                placeholder="Contoh: G-001"
+                placeholder="Contoh: ANR"
                 maxlength="20"
-                <?= $isEdit ? 'readonly' : '' ?>
                 required
                 autofocus
             >
             <?php if ($isEdit): ?>
-                <p class="mt-1.5 flex items-center gap-1.5 text-xs text-gray-500"><i class="fa-solid fa-lock text-[10px]"></i><span>Primary key tidak dapat diubah.</span></p>
+                <p class="mt-1.5 text-xs text-gray-500">Kode dapat diubah selama belum digunakan guru lain.</p>
+            <?php else: ?>
+                <p class="mt-1.5 text-xs text-gray-500">Masukkan kode unik, misalnya ANR.</p>
             <?php endif; ?>
             <?= field_error($errors, 'kode_guru') ?>
         </div>
