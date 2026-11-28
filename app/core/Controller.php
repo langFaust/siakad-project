@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Base controller: render view, redirect, validasi, dan proteksi login.
- */
+
 abstract class Controller
 {
-    /**
-     * Render view di dalam layout.
-     */
+
     protected function view(string $view, array $data = [], string $layout = 'layouts/app'): void
     {
         extract($data, EXTR_SKIP);
@@ -50,9 +46,7 @@ abstract class Controller
         exit;
     }
 
-    /**
-     * Wajib login. Dipanggil dari constructor controller yang dilindungi.
-     */
+
     protected function requireLogin(): void
     {
         if (!auth_check()) {
@@ -61,13 +55,7 @@ abstract class Controller
         }
     }
 
-    /**
-     * Batasi akses berdasarkan role user.
-     * Tamu diarahkan ke halaman login role terkait, user dengan role lain
-     * diarahkan ke dashboard miliknya sendiri.
-     *
-     * @param array<int, string> $roles
-     */
+
     protected function requireRole(array $roles): void
     {
         $user = auth_user();
@@ -85,9 +73,7 @@ abstract class Controller
         }
     }
 
-    /**
-     * Hentikan request dengan halaman 403.
-     */
+
     protected function forbidden(string $message = 'Anda tidak punya akses ke halaman ini.'): void
     {
         http_response_code(403);
@@ -98,14 +84,7 @@ abstract class Controller
         exit;
     }
 
-    /**
-     * Validasi data form.
-     *
-     * Rules yang didukung: required, max:n, min:n, email, date, time, numeric,
-     * in:a,b,c, unique:tabel,kolom,kolom_kunci, exists:tabel,kolom.
-     *
-     * @return array<string, string> daftar error per field
-     */
+
     protected function validate(array $data, array $rules, string|int|null $ignoreId = null): array
     {
         $errors = [];

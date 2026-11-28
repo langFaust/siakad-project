@@ -31,14 +31,13 @@
                     <th scope="col" class="hidden w-16 px-5 py-3 font-semibold sm:table-cell">No</th>
                     <th scope="col" class="px-5 py-3 font-semibold">Kode Semester</th>
                     <th scope="col" class="px-5 py-3 font-semibold">Nama Semester</th>
-                    <th scope="col" class="hidden px-5 py-3 font-semibold lg:table-cell">Dibuat</th>
                     <th scope="col" class="w-28 px-5 py-3 text-right font-semibold">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 <?php if ($items === []): ?>
                     <tr>
-                        <td colspan="5" class="px-5 py-12">
+                        <td colspan="4" class="px-5 py-12">
                             <div class="flex flex-col items-center gap-2 text-center text-sm text-gray-400">
                                 <i class="fa-solid fa-calendar-check text-xl"></i>
                                 <?= $q !== '' ? 'Semester tidak ditemukan.' : 'Belum ada data semester.' ?>
@@ -56,7 +55,6 @@
                         <td class="px-5 py-3.5">
                             <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"><?= e($item['nama_semester']) ?></span>
                         </td>
-                        <td class="hidden px-5 py-3.5 text-xs text-gray-500 lg:table-cell"><?= e(format_date($item['created_at'] ?? null)) ?></td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center justify-end gap-1.5">
                                 <a href="<?= e(url('semester/' . $item['kode_semester'] . '/edit')) ?>" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700" title="Edit" aria-label="Edit <?= e($item['nama_semester']) ?>">

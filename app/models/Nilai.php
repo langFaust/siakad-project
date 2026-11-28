@@ -16,9 +16,7 @@ class Nilai extends Model
         'nilai_tugas', 'nilai_uts', 'nilai_uas',
     ];
 
-    /**
-     * Nilai milik satu siswa, lengkap dengan nama mapel/semester/tahun ajaran.
-     */
+
     public static function forStudent(string $nis): array
     {
         return Database::fetchAll(
@@ -33,11 +31,7 @@ class Nilai extends Model
         );
     }
 
-    /**
-     * Nilai untuk satu jadwal (mapel + semester + tahun + kelas), di-key berdasarkan NIS.
-     *
-     * @return array<string, array<string, mixed>>
-     */
+
     public static function forJadwal(array $jadwal): array
     {
         $rows = Database::fetchAll(
@@ -61,9 +55,7 @@ class Nilai extends Model
         return $result;
     }
 
-    /**
-     * Simpan atau perbarui nilai berdasarkan kombinasi unik siswa+mapel+semester+tahun.
-     */
+
     public static function upsert(
         string $nis,
         string $kodeMatkul,
@@ -88,9 +80,7 @@ class Nilai extends Model
         );
     }
 
-    /**
-     * Rekap seluruh nilai untuk kelas/mapel yang diajar seorang guru.
-     */
+
     public static function rekapForGuru(string $kodeGuru): array
     {
         return Database::fetchAll(

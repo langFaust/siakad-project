@@ -10,6 +10,7 @@ use App\Core\Model;
 class MataPelajaran extends Model
 {
     protected static string $table = 'mata_pelajaran';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'kode_matkul';
     protected static array $fillable = ['kode_matkul', 'nama_mapel'];
 

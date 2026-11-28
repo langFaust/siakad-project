@@ -140,9 +140,7 @@ class AkunController extends Controller
         ];
     }
 
-    /**
-     * Validasi relasi akun ke data guru/siswa dan kosongkan relasi yang tidak dipakai.
-     */
+
     private function checkRelations(array &$data, array $errors): array
     {
         if ($data['role'] === 'guru') {
@@ -165,8 +163,6 @@ class AkunController extends Controller
             $data['kode_guru'] = '';
             $data['nis'] = '';
         }
-
-        // Kolom relasi opsional disimpan sebagai NULL, bukan string kosong.
         if ($data['kode_guru'] === '') {
             $data['kode_guru'] = null;
         }

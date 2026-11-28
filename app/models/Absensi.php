@@ -13,11 +13,7 @@ class Absensi extends Model
     protected static string $primaryKey = 'id';
     protected static array $fillable = ['jadwal_id', 'nis', 'tanggal', 'status', 'keterangan'];
 
-    /**
-     * Absensi satu jadwal pada tanggal tertentu, di-key berdasarkan NIS.
-     *
-     * @return array<string, array<string, mixed>>
-     */
+
     public static function forJadwalTanggal(int $jadwalId, string $tanggal): array
     {
         $rows = Database::fetchAll(
@@ -53,11 +49,7 @@ class Absensi extends Model
         );
     }
 
-    /**
-     * Rekap jumlah status absensi seorang siswa.
-     *
-     * @return array<string, int>
-     */
+
     public static function rekapForStudent(string $nis): array
     {
         $rows = Database::fetchAll(
@@ -74,11 +66,7 @@ class Absensi extends Model
         return $rekap;
     }
 
-    /**
-     * Rekap absensi per siswa untuk satu jadwal.
-     *
-     * @return array<string, array<string, int>>
-     */
+
     public static function rekapForJadwal(int $jadwalId): array
     {
         $rows = Database::fetchAll(

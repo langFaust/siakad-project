@@ -1,13 +1,9 @@
 (function () {
     'use strict';
-
-    // ------------------------------------------------------------------
-    // Konfigurasi
-    // ------------------------------------------------------------------
     var CONFIG = {
-        alertAutoDismiss: 7000,   // ms sebelum flash alert hilang sendiri
-        searchDebounce: 350,      // ms jeda pencarian real-time
-        toastDuration: 4000,      // ms toast notifikasi tetap muncul
+        alertAutoDismiss: 7000,
+        searchDebounce: 350,
+        toastDuration: 4000,
     };
 
     var sidebar = document.getElementById('sidebar');
@@ -15,10 +11,6 @@
     var sidebarTriggers = document.querySelectorAll('[data-sidebar-toggle]');
     var sidebarOpenButton = document.querySelector('button[aria-controls="sidebar"]');
     var mobileQuery = window.matchMedia('(max-width: 1023.98px)');
-
-    // ------------------------------------------------------------------
-    // Utilitas
-    // ------------------------------------------------------------------
     function $ (selector, root) {
         return (root || document).querySelector(selector);
     }
@@ -41,10 +33,6 @@
         div.textContent = text;
         return div.innerHTML;
     }
-
-    // ------------------------------------------------------------------
-    // Sidebar
-    // ------------------------------------------------------------------
     function setSidebar (open) {
         if (!sidebar) return;
 
@@ -68,8 +56,6 @@
             toggleSidebar();
         });
     });
-
-    // Tutup sidebar saat klik di luar (mobile)
     document.addEventListener('click', function (event) {
         if (!sidebar || !scrim) return;
         if (mobileQuery.matches && !sidebar.contains(event.target) && !sidebarOpenButton.contains(event.target)) {
@@ -79,8 +65,6 @@
             }
         }
     });
-
-    // Tutup sidebar saat klik link navigasi di mobile
     if (sidebar) {
         sidebar.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () {
@@ -88,12 +72,10 @@
             });
         });
     }
-
-    // Restore sidebar state dari localStorage (hanya desktop)
     if (sidebar && !mobileQuery.matches) {
         var saved = localStorage.getItem('siakad_sidebar_open');
         if (saved === null) {
-            setSidebar(true); // default terbuka di desktop
+            setSidebar(true);
         } else {
             setSidebar(saved === '1');
         }
@@ -101,15 +83,11 @@
 
     mobileQuery.addEventListener('change', function () {
         if (!mobileQuery.matches) {
-            setSidebar(true); // buka kembali saat layar diperbesar
+            setSidebar(true);
         } else {
-            setSidebar(false); // tutup saat pindah ke mobile
+            setSidebar(false);
         }
     });
-
-    // ------------------------------------------------------------------
-    // Dropdown user
-    // ------------------------------------------------------------------
     var dropdowns = [];
 
     $$('[data-dropdown]').forEach(function (wrapper) {
@@ -145,10 +123,6 @@
             closeConfirmModal();
         }
     });
-
-    // ------------------------------------------------------------------
-    // Flash alert: auto-dismiss + close button
-    // ------------------------------------------------------------------
     $$('[data-alert]').forEach(function (alert) {
         var closeBtn = alert.querySelector('[data-alert-close]');
 
@@ -170,10 +144,6 @@
             alert.remove();
         }, 250);
     }
-
-    // ------------------------------------------------------------------
-    // Toast notifikasi (untuk aksi dinamis)
-    // ------------------------------------------------------------------
     function showToast (message, type) {
         if (!type) type = 'info';
 
@@ -220,14 +190,8 @@
             if (toast.parentNode) toast.remove();
         }, 250);
     }
-
-    // ------------------------------------------------------------------
-    // Form loading state saat submit
-    // ------------------------------------------------------------------
     $$('form').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            // Form dengan data-confirm ditahan dulu sampai pengguna menekan
-            // tombol konfirmasi. Spinner baru muncul pada submit sebenarnya.
             if (form.hasAttribute('data-confirm') && form.getAttribute('data-confirmed') !== '1') {
                 return;
             }
@@ -242,25 +206,17 @@
             var originalHtml = btn.innerHTML;
             btn.setAttribute('data-original-html', originalHtml);
             btn.disabled = true;
-
-            // Tampilkan loading spinner di dalam tombol
             var spinner = document.createElement('span');
             spinner.className = 'flex h-4 w-4 items-center justify-center';
             spinner.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i>';
             btn.innerHTML = '';
             btn.appendChild(spinner);
-
-            // Aktifkan kembali tombol setelah 3 detik jika navigasi gagal (fallback)
             setTimeout(function () {
                 btn.disabled = false;
                 btn.innerHTML = btn.getAttribute('data-original-html') || originalHtml;
             }, 3000);
         });
     });
-
-    // ------------------------------------------------------------------
-    // Konfirmasi custom modal (gantikan window.confirm)
-    // ------------------------------------------------------------------
     var confirmModal = null;
     var confirmCallback = null;
 
@@ -294,7 +250,6 @@
 
         $('#confirm-cancel', overlay).addEventListener('click', closeConfirmModal);
         $('#confirm-ok', overlay).addEventListener('click', function () {
-            // Simpan callback sebelum modal ditutup (closeConfirmModal mereset nilainya).
             var callback = confirmCallback;
             closeConfirmModal();
             if (typeof callback === 'function') callback();
@@ -319,11 +274,8 @@
         confirmModal.classList.add('hidden');
         confirmCallback = null;
     }
-
-    // Gantikan window.confirm pada form[data-confirm]
     $$('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            // Submit kedua (setelah dikonfirmasi) diteruskan ke server.
             if (form.getAttribute('data-confirmed') === '1') {
                 return;
             }
@@ -339,34 +291,21 @@
             });
         });
     });
-
-    // ------------------------------------------------------------------
-    // Pencarian real-time pada halaman index (debounce)
-    // ------------------------------------------------------------------
     $$('form input[name="q"]').forEach(function (input) {
         var form = input.form;
         if (!form) return;
 
         input.addEventListener('input', debounce(function () {
-            // Jika tombol submit ada, otomatis submit form setelah jeda
             var btn = form.querySelector('button[type="submit"]');
             if (btn) btn.click();
         }, CONFIG.searchDebounce));
     });
-
-    // ------------------------------------------------------------------
-    // Tabel: highlight baris saat diklik (opsional untuk navigasi)
-    // ------------------------------------------------------------------
     $$('table tbody tr[data-href]').forEach(function (row) {
         row.style.cursor = 'pointer';
         row.addEventListener('click', function () {
             window.location = row.getAttribute('data-href');
         });
     });
-
-    // ------------------------------------------------------------------
-    // Back-to-top tombol
-    // ------------------------------------------------------------------
     var backToTop = document.createElement('button');
     backToTop.className = 'fixed bottom-5 left-5 z-40 hidden rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-opacity opacity-0 hover:bg-primary-800';
     backToTop.innerHTML = '<i class="fa-solid fa-arrow-up text-xs"></i>';
@@ -386,10 +325,6 @@
     backToTop.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-
-    // ------------------------------------------------------------------
-    // Styling input saat invalid (visual feedback client-side)
-    // ------------------------------------------------------------------
     $$('input, select, textarea').forEach(function (el) {
         el.addEventListener('invalid', function (event) {
             event.target.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
@@ -403,10 +338,6 @@
             }
         });
     });
-
-    // ------------------------------------------------------------------
-    // Format angka mata uang di elemen [data-currency]
-    // ------------------------------------------------------------------
     $$('[data-currency]').forEach(function (el) {
         var raw = el.getAttribute('data-currency');
         if (!raw) return;
@@ -415,21 +346,12 @@
             el.textContent = 'Rp ' + num.toLocaleString('id-ID');
         }
     });
-
-    // ------------------------------------------------------------------
-    // Print halaman saat tombol [data-print] diklik
-    // ------------------------------------------------------------------
     $$('[data-print]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             window.print();
         });
     });
-
-    // ------------------------------------------------------------------
-    // Shortcut keyboard
-    // ------------------------------------------------------------------
     document.addEventListener('keydown', function (event) {
-        // Ctrl + K atau Cmd + K -> fokus pencarian
         if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
             event.preventDefault();
             var search = $('input[name="q"]');
@@ -438,24 +360,14 @@
                 search.select();
             }
         }
-
-        // Escape -> tutup semua overlay
         if (event.key === 'Escape') {
             closeDropdowns();
             closeConfirmModal();
         }
     });
-
-    // ------------------------------------------------------------------
-    // Tahun copyright otomatis di elemen [data-year]
-    // ------------------------------------------------------------------
     $$('[data-year]').forEach(function (el) {
         el.textContent = new Date().getFullYear();
     });
-
-    // ------------------------------------------------------------------
-    // Tab hari jadwal (pindah hari tanpa reload halaman)
-    // ------------------------------------------------------------------
     $$('[data-day-tabs]').forEach(function (tabList) {
         var tabs = $$('[data-day-tab]', tabList);
         var panels = $$('[data-day-panel]');
@@ -494,10 +406,6 @@
             });
         });
     });
-
-    // ------------------------------------------------------------------
-    // Animasi fade-in halaman saat dimuat
-    // ------------------------------------------------------------------
     document.body.style.opacity = '0';
     document.body.style.transition = 'opacity 0.35s ease';
     window.addEventListener('load', function () {

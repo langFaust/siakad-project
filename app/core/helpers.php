@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * Ambil nilai dari file konfigurasi. Mendukung dot notation: config('database.host').
- */
+
 function config(?string $key = null, mixed $default = null): mixed
 {
     static $config = null;
@@ -30,17 +28,13 @@ function config(?string $key = null, mixed $default = null): mixed
     return $value;
 }
 
-/**
- * Escape output agar aman dari XSS.
- */
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/**
- * Buat URL absolut berdasarkan BASE_URL aplikasi.
- */
+
 function url(string $path = ''): string
 {
     $path = '/' . ltrim($path, '/');
@@ -48,17 +42,13 @@ function url(string $path = ''): string
     return BASE_URL . ($path === '/' ? '' : $path);
 }
 
-/**
- * URL untuk file di folder public/assets.
- */
+
 function asset(string $path): string
 {
     return url('assets/' . ltrim($path, '/'));
 }
 
-/**
- * Path yang sedang dibuka, tanpa BASE_URL. Contoh: "siswa/create".
- */
+
 function current_path(): string
 {
     $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -71,9 +61,7 @@ function current_path(): string
     return trim($uri, '/');
 }
 
-/**
- * Kelas CSS "active" untuk menu sidebar.
- */
+
 function nav_active(string $path): string
 {
     $current = current_path();
@@ -85,9 +73,7 @@ function nav_active(string $path): string
     return $current === $path || str_starts_with($current, $path . '/') ? 'active' : '';
 }
 
-/**
- * Kelas Tailwind untuk tautan navigasi sidebar.
- */
+
 function nav_class(string $path, bool $exact = false): string
 {
     $isActive = $exact
@@ -101,9 +87,7 @@ function nav_class(string $path, bool $exact = false): string
         : 'text-gray-600 hover:bg-gray-50 hover:text-primary-900');
 }
 
-/**
- * Simpan atau ambil flash message. flash('kunci') untuk membaca, flash('kunci', $nilai) untuk menyimpan.
- */
+
 function flash(string $key, mixed $value = null): mixed
 {
     if (func_num_args() === 2) {
@@ -118,9 +102,7 @@ function flash(string $key, mixed $value = null): mixed
     return $value;
 }
 
-/**
- * CSRF token untuk session aktif.
- */
+
 function csrf_token(): string
 {
     if (empty($_SESSION['_csrf'])) {
@@ -135,9 +117,7 @@ function csrf_field(): string
     return '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
 }
 
-/**
- * Validasi token CSRF untuk seluruh request POST.
- */
+
 function verify_csrf(): void
 {
     $token = $_POST['_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
@@ -148,9 +128,7 @@ function verify_csrf(): void
     }
 }
 
-/**
- * Data user yang sedang login (dari session).
- */
+
 function auth_user(): ?array
 {
     return $_SESSION['auth'] ?? null;
@@ -161,9 +139,7 @@ function auth_check(): bool
     return isset($_SESSION['auth']['id']);
 }
 
-/**
- * Role user yang sedang login: admin, guru, atau siswa.
- */
+
 function auth_role(): ?string
 {
     $role = $_SESSION['auth']['role'] ?? null;
@@ -171,17 +147,13 @@ function auth_role(): ?string
     return is_string($role) && $role !== '' ? $role : null;
 }
 
-/**
- * Halaman login terpadu (satu halaman untuk semua role).
- */
+
 function role_login_path(string $role): string
 {
     return 'login';
 }
 
-/**
- * Halaman utama (dashboard) untuk masing-masing role.
- */
+
 function role_home(string $role): string
 {
     return match ($role) {
@@ -201,10 +173,7 @@ function role_label(?string $role): string
     };
 }
 
-/**
- * Nilai akhir: tugas 30%, UTS 30%, UAS 40%.
- * Mengembalikan null jika salah satu komponen belum diisi.
- */
+
 function nilai_akhir(mixed $tugas, mixed $uts, mixed $uas): ?float
 {
     if ($tugas === null || $tugas === '' || $uts === null || $uts === '' || $uas === null || $uas === '') {
@@ -225,9 +194,7 @@ function predikat(mixed $nilai): string
     return $nilai >= 85 ? 'A' : ($nilai >= 75 ? 'B' : ($nilai >= 65 ? 'C' : 'D'));
 }
 
-/**
- * Kelas Tailwind badge untuk status absensi.
- */
+
 function status_class(string $status): string
 {
     return match ($status) {
@@ -238,9 +205,7 @@ function status_class(string $status): string
     };
 }
 
-/**
- * Nilai lama input form.
- */
+
 function old_value(array $old, array $item, string $field, mixed $default = ''): mixed
 {
     return $old[$field] ?? $item[$field] ?? $default;
@@ -251,9 +216,7 @@ function selected_if(mixed $value, mixed $expected): string
     return (string) $value === (string) $expected ? 'selected' : '';
 }
 
-/**
- * Pesan error di bawah field form.
- */
+
 function field_error(array $errors, string $field): string
 {
     if (!isset($errors[$field])) {
@@ -263,9 +226,7 @@ function field_error(array $errors, string $field): string
     return '<p class="mt-1.5 text-xs font-medium text-red-600">' . e($errors[$field]) . '</p>';
 }
 
-/**
- * Buat URL halaman pagination dengan mempertahankan query string yang ada.
- */
+
 function paginate_url(int $page): string
 {
     $params = $_GET;
@@ -281,17 +242,13 @@ function paginate_url(int $page): string
     return url($path) . ($query !== '' ? '?' . $query : '');
 }
 
-/**
- * Ambil nomor halaman dari query string.
- */
+
 function page_number(): int
 {
     return max(1, (int) ($_GET['page'] ?? 1));
 }
 
-/**
- * Format tanggal Indonesia: 2026-09-26 -> 26 Sep 2026.
- */
+
 function format_date(?string $date): string
 {
     if ($date === null || $date === '') {

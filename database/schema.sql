@@ -1,26 +1,3 @@
--- ---------------------------------------------------------------------------
--- SIAKAD MVC - Skema Database
--- Diadaptasi dari migration project siakad-kel3 (Laravel)
---
--- Primary key menggunakan kode bisnis (bukan id auto increment):
---   jurusan         -> kode_jurusan
---   guru            -> kode_guru
---   kelas           -> kode_kelas
---   siswa           -> nis
---   mata_pelajaran  -> kode_matkul
---   semester        -> kode_semester
---   tahun_ajaran    -> kode_tahun_ajaran
---   jadwal          -> id
---   nilai           -> id
---   tugas           -> id
---   absensi         -> id
---
--- Catatan:
---  1. Tabel `users` diberi kolom `role`, `kode_guru`, dan `nis` untuk autentikasi
---     multi-role (admin, guru, siswa).
---  2. Tabel bawaan Laravel tidak disertakan karena tidak dipakai aplikasi ini.
---  3. Foreign key memakai kode yang sama dengan primary key tabel induk.
--- ---------------------------------------------------------------------------
 
 CREATE DATABASE IF NOT EXISTS `siakad_mvc`
     DEFAULT CHARACTER SET utf8mb4
@@ -45,54 +22,32 @@ DROP TABLE IF EXISTS `guru`;
 DROP TABLE IF EXISTS `jurusan`;
 
 SET FOREIGN_KEY_CHECKS = 1;
-
--- ---------------------------------------------------------------------------
--- jurusan (PK: kode_jurusan)
--- ---------------------------------------------------------------------------
 CREATE TABLE `jurusan` (
     `kode_jurusan` VARCHAR(20) NOT NULL,
     `nama_jurusan` VARCHAR(255) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_jurusan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- guru (PK: kode_guru)
--- ---------------------------------------------------------------------------
 CREATE TABLE `guru` (
     `kode_guru` VARCHAR(20) NOT NULL,
     `nama_guru` VARCHAR(255) NOT NULL,
     `nip` VARCHAR(255) NOT NULL,
     `jenis_kelamin` ENUM('Laki-laki', 'Perempuan') NOT NULL,
     `tanggal_lahir` DATE NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_guru`),
     UNIQUE KEY `guru_nip_unique` (`nip`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- kelas (PK: kode_kelas)
--- ---------------------------------------------------------------------------
 CREATE TABLE `kelas` (
     `kode_kelas` VARCHAR(20) NOT NULL,
     `nama_kelas` VARCHAR(255) NOT NULL,
     `tingkat` VARCHAR(255) NOT NULL,
     `kode_jurusan` VARCHAR(20) NOT NULL,
     `kode_guru` VARCHAR(20) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_kelas`),
     KEY `kelas_kode_jurusan_foreign` (`kode_jurusan`),
     KEY `kelas_kode_guru_foreign` (`kode_guru`),
     CONSTRAINT `kelas_kode_jurusan_foreign` FOREIGN KEY (`kode_jurusan`) REFERENCES `jurusan` (`kode_jurusan`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `kelas_kode_guru_foreign` FOREIGN KEY (`kode_guru`) REFERENCES `guru` (`kode_guru`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- siswa (PK: nis)
--- ---------------------------------------------------------------------------
 CREATE TABLE `siswa` (
     `nis` VARCHAR(17) NOT NULL,
     `nama` VARCHAR(255) NOT NULL,
@@ -101,51 +56,27 @@ CREATE TABLE `siswa` (
     `tanggal_lahir` DATE NOT NULL,
     `alamat` TEXT NOT NULL,
     `kode_kelas` VARCHAR(20) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`nis`),
     UNIQUE KEY `siswa_nisn_unique` (`nisn`),
     KEY `siswa_kode_kelas_foreign` (`kode_kelas`),
     CONSTRAINT `siswa_kode_kelas_foreign` FOREIGN KEY (`kode_kelas`) REFERENCES `kelas` (`kode_kelas`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- mata_pelajaran (PK: kode_matkul)
--- ---------------------------------------------------------------------------
 CREATE TABLE `mata_pelajaran` (
     `kode_matkul` VARCHAR(20) NOT NULL,
     `nama_mapel` VARCHAR(255) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_matkul`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- semester (PK: kode_semester)
--- ---------------------------------------------------------------------------
 CREATE TABLE `semester` (
     `kode_semester` VARCHAR(20) NOT NULL,
     `nama_semester` VARCHAR(255) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_semester`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- tahun_ajaran (PK: kode_tahun_ajaran)
--- ---------------------------------------------------------------------------
 CREATE TABLE `tahun_ajaran` (
     `kode_tahun_ajaran` VARCHAR(20) NOT NULL,
     `tahun_mulai` VARCHAR(255) NOT NULL,
     `tahun_selesai` VARCHAR(255) NOT NULL,
-    `created_at` TIMESTAMP NULL DEFAULT NULL,
-    `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`kode_tahun_ajaran`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- jadwal (PK: id)
--- ---------------------------------------------------------------------------
 CREATE TABLE `jadwal` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `kode_matkul` VARCHAR(20) NOT NULL,
@@ -171,10 +102,6 @@ CREATE TABLE `jadwal` (
     CONSTRAINT `jadwal_kode_semester_foreign` FOREIGN KEY (`kode_semester`) REFERENCES `semester` (`kode_semester`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `jadwal_kode_tahun_ajaran_foreign` FOREIGN KEY (`kode_tahun_ajaran`) REFERENCES `tahun_ajaran` (`kode_tahun_ajaran`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- nilai (PK: id) - satu baris per siswa + mapel + semester + tahun ajaran
--- ---------------------------------------------------------------------------
 CREATE TABLE `nilai` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `nis` VARCHAR(17) NOT NULL,
@@ -196,10 +123,6 @@ CREATE TABLE `nilai` (
     CONSTRAINT `nilai_kode_semester_foreign` FOREIGN KEY (`kode_semester`) REFERENCES `semester` (`kode_semester`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `nilai_kode_tahun_ajaran_foreign` FOREIGN KEY (`kode_tahun_ajaran`) REFERENCES `tahun_ajaran` (`kode_tahun_ajaran`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- tugas (PK: id)
--- ---------------------------------------------------------------------------
 CREATE TABLE `tugas` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `kode_matkul` VARCHAR(20) NOT NULL,
@@ -219,10 +142,6 @@ CREATE TABLE `tugas` (
     CONSTRAINT `tugas_kode_kelas_foreign` FOREIGN KEY (`kode_kelas`) REFERENCES `kelas` (`kode_kelas`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `tugas_kode_guru_foreign` FOREIGN KEY (`kode_guru`) REFERENCES `guru` (`kode_guru`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- absensi (PK: id) - absensi siswa per jadwal dan tanggal
--- ---------------------------------------------------------------------------
 CREATE TABLE `absensi` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `jadwal_id` BIGINT UNSIGNED NOT NULL,
@@ -239,10 +158,6 @@ CREATE TABLE `absensi` (
     CONSTRAINT `absensi_jadwal_id_foreign` FOREIGN KEY (`jadwal_id`) REFERENCES `jadwal` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `absensi_nis_foreign` FOREIGN KEY (`nis`) REFERENCES `siswa` (`nis`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------------
--- users (PK: id) - akun login multi-role
--- ---------------------------------------------------------------------------
 CREATE TABLE `users` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL,

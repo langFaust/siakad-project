@@ -56,6 +56,8 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 
 ## 2. Logical Record Structure (LRS)
 
+Versi LRS mandiri tersedia di [`LRS.md`](LRS.md).
+
 ![LRS SIAKAD MVC](lrs.png)
 
 ### Keterangan
@@ -63,7 +65,7 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 - Field dengan garis bawah adalah **Primary Key**.
 - Baris berlatar krem dengan kode `FK` adalah **Foreign Key**.
 - Kode `UK` adalah **Unique Key**.
-- Semua tabel memiliki `created_at` dan `updated_at` bertipe `TIMESTAMP NULL`; keduanya tidak diulang pada daftar field di bawah agar ringkas.
+- Field waktu hanya tersedia pada tabel transaksi dan autentikasi sesuai kebutuhan aplikasi.
 
 ### 2.1 Master Data
 

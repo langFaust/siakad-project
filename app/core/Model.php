@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Base model dengan operasi CRUD sederhana.
- * Setiap model cukup mendefinisikan $table, $primaryKey, dan $fillable.
- */
+
 abstract class Model
 {
     protected static string $table = '';
     protected static string $primaryKey = 'id';
+    protected static bool $usesTimestamps = true;
 
-    /** @var array<int, string> kolom yang boleh diisi dari form */
+
     protected static array $fillable = [];
 
     public static function table(): string
@@ -42,9 +40,11 @@ abstract class Model
     public static function create(array $data): string|int
     {
         $data = static::onlyFillable($data);
-        $now = date('Y-m-d H:i:s');
-        $data['created_at'] = $now;
-        $data['updated_at'] = $now;
+        if (static::$usesTimestamps) {
+            $now = date('Y-m-d H:i:s');
+            $data['created_at'] = $now;
+            $data['updated_at'] = $now;
+        }
 
         $columns = array_keys($data);
         $placeholders = array_fill(0, count($columns), '?');
@@ -60,7 +60,9 @@ abstract class Model
     public static function update(string|int $id, array $data): bool
     {
         $data = static::onlyFillable($data);
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        if (static::$usesTimestamps) {
+            $data['updated_at'] = date('Y-m-d H:i:s');
+        }
 
         $assignments = [];
 
@@ -101,10 +103,7 @@ abstract class Model
         return array_intersect_key($data, array_flip(static::$fillable));
     }
 
-    /**
-     * Ambil nilai kolom tertentu sebagai array asosiatif id => label.
-     * Contoh: options('nama_jurusan', 'nama_jurusan ASC').
-     */
+
     public static function optionList(string $labelColumn = 'nama', string $orderBy = 'id ASC'): array
     {
         $rows = Database::fetchAll(

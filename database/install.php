@@ -2,15 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * Installer sederhana: membuat database, tabel, dan data awal.
- *
- * Jalankan lewat terminal:
- *   php database/install.php
- *
- * Atau lewat browser:
- *   http://localhost/siakad-mvc/database/install.php
- */
+
 
 $config = require __DIR__ . '/../app/config/config.php';
 $db = $config['database'];
@@ -24,8 +16,6 @@ function runSqlFile(PDO $pdo, string $file): int
     if ($sql === false) {
         throw new RuntimeException('Tidak bisa membaca file: ' . $file);
     }
-
-    // Hapus komentar baris "-- ..." agar aman saat dipecah.
     $sql = preg_replace('/^\s*--.*$/m', '', $sql) ?? $sql;
     $statements = array_filter(array_map('trim', explode(';', $sql)));
     $count = 0;

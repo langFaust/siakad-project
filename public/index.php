@@ -9,10 +9,7 @@ require_once APP_PATH . '/core/helpers.php';
 
 date_default_timezone_set((string) config('app.timezone', 'Asia/Jakarta'));
 
-/**
- * BASE_URL dihitung otomatis, sehingga aplikasi tetap jalan
- * baik di http://localhost/siakad-mvc/public maupun di virtual host.
- */
+
 $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
 $baseUrl = rtrim(str_replace('/index.php', '', $scriptName), '/');
 define('BASE_URL', $baseUrl === '' ? '' : $baseUrl);
@@ -21,9 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/**
- * Autoloader PSR-4 sederhana untuk namespace App\.
- */
+
 spl_autoload_register(static function (string $class): void {
     $prefixes = [
         'App\\Core\\'        => APP_PATH . '/core/',

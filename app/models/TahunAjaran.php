@@ -10,6 +10,7 @@ use App\Core\Model;
 class TahunAjaran extends Model
 {
     protected static string $table = 'tahun_ajaran';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'kode_tahun_ajaran';
     protected static array $fillable = ['kode_tahun_ajaran', 'tahun_mulai', 'tahun_selesai'];
 

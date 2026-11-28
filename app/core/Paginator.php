@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Paginator sederhana: menyimpan hasil query yang sudah dipotong
- * beserta informasi halaman untuk navigasi.
- */
+
 class Paginator
 {
-    /** @var array<int, array<string, mixed>> */
+
     public array $items;
     public int $total;
     public int $currentPage;
@@ -28,13 +25,7 @@ class Paginator
         $this->perPage = $perPage;
     }
 
-    /**
-     * Buat Paginator dari dua query: satu COUNT, satu SELECT dengan LIMIT/OFFSET.
-     *
-     * @param string $countSql  Query SELECT COUNT(*) AS total ...
-     * @param string $dataSql   Query SELECT ... (tanpa LIMIT/OFFSET, boleh sudah ada ORDER BY)
-     * @param array  $params    Parameter prepared statement (sama untuk kedua query)
-     */
+
     public static function fromQuery(
         string $countSql,
         string $dataSql,
@@ -88,7 +79,7 @@ class Paginator
         return min($this->totalPages(), $this->currentPage + 1);
     }
 
-    /** Nomor urut data pertama di halaman ini (1-based). */
+
     public function from(): int
     {
         if ($this->total === 0) {
@@ -98,17 +89,13 @@ class Paginator
         return ($this->currentPage - 1) * $this->perPage + 1;
     }
 
-    /** Nomor urut data terakhir di halaman ini (1-based). */
+
     public function to(): int
     {
         return min($this->total, $this->currentPage * $this->perPage);
     }
 
-    /**
-     * Daftar nomor halaman untuk ditampilkan, dengan null sebagai pemisah (...).
-     *
-     * @return array<int, int|null>
-     */
+
     public function pageRange(int $surround = 2): array
     {
         $totalPages = $this->totalPages();

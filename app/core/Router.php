@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Router sederhana dengan dukungan parameter dinamis, contoh: /siswa/{id}/edit.
- */
+
 class Router
 {
-    /** @var array<int, array{method: string, pattern: string, action: string}> */
+
     private array $routes = [];
 
     public function get(string $pattern, string $action): void

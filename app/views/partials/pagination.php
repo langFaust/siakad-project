@@ -1,16 +1,9 @@
 <?php
-/**
- * Partial: pagination bar.
- *
- * Variabel yang diharapkan:
- *   $paginator  — instance App\Core\Paginator
- *
- * Query string ?q=... dipertahankan agar pencarian dan pagination sinkron.
- */
+
 
 use App\Core\Paginator;
 
-/** @var Paginator $paginator */
+
 if (!isset($paginator) || $paginator->totalPages() <= 1) {
     return;
 }

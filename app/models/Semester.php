@@ -10,6 +10,7 @@ use App\Core\Model;
 class Semester extends Model
 {
     protected static string $table = 'semester';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'kode_semester';
     protected static array $fillable = ['kode_semester', 'nama_semester'];
 

@@ -10,6 +10,7 @@ use App\Core\Model;
 class Kelas extends Model
 {
     protected static string $table = 'kelas';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'kode_kelas';
     protected static array $fillable = ['kode_kelas', 'nama_kelas', 'tingkat', 'kode_jurusan', 'kode_guru'];
 

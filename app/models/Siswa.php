@@ -10,6 +10,7 @@ use App\Core\Model;
 class Siswa extends Model
 {
     protected static string $table = 'siswa';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'nis';
     protected static array $fillable = [
         'nis', 'nama', 'nisn', 'jenis_kelamin', 'tanggal_lahir', 'alamat', 'kode_kelas',
@@ -52,7 +53,7 @@ class Siswa extends Model
             'SELECT s.*, k.nama_kelas
              FROM siswa s
              LEFT JOIN kelas k ON k.kode_kelas = s.kode_kelas
-             ORDER BY s.created_at DESC, s.nis DESC
+             ORDER BY s.nis DESC
              LIMIT ' . max(1, $limit)
         );
     }

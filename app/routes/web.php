@@ -3,21 +3,11 @@
 declare(strict_types=1);
 
 use App\Core\Router;
-
-/** @var Router $router */
-
-// ---------------------------------------------------------------------------
-// Autentikasi & dashboard
-// ---------------------------------------------------------------------------
 $router->get('/', 'HomeController@index');
 $router->get('/login', 'AuthController@loginForm');
 $router->post('/login', 'AuthController@login');
 $router->post('/logout', 'AuthController@logout');
 $router->get('/dashboard', 'DashboardController@index');
-
-// ---------------------------------------------------------------------------
-// Portal guru
-// ---------------------------------------------------------------------------
 $router->get('/guru/dashboard', 'GuruPortalController@dashboard');
 $router->get('/guru/jadwal', 'GuruPortalController@jadwal');
 $router->get('/guru/nilai', 'GuruPortalController@nilai');
@@ -28,29 +18,17 @@ $router->post('/guru/absensi/simpan', 'GuruPortalController@absensiStore');
 $router->get('/guru/tugas', 'GuruPortalController@tugas');
 $router->post('/guru/tugas/simpan', 'GuruPortalController@tugasStore');
 $router->post('/guru/tugas/{id}/hapus', 'GuruPortalController@tugasDestroy');
-
-// ---------------------------------------------------------------------------
-// Portal siswa
-// ---------------------------------------------------------------------------
 $router->get('/siswa/dashboard', 'SiswaPortalController@dashboard');
 $router->get('/siswa/jadwal', 'SiswaPortalController@jadwal');
 $router->get('/siswa/tugas', 'SiswaPortalController@tugas');
 $router->get('/siswa/nilai', 'SiswaPortalController@nilai');
 $router->get('/siswa/absensi', 'SiswaPortalController@absensi');
-
-// ---------------------------------------------------------------------------
-// Manajemen akun (khusus admin)
-// ---------------------------------------------------------------------------
 $router->get('/akun', 'AkunController@index');
 $router->get('/akun/create', 'AkunController@create');
 $router->post('/akun', 'AkunController@store');
 $router->get('/akun/{id}/edit', 'AkunController@edit');
 $router->post('/akun/{id}', 'AkunController@update');
 $router->post('/akun/{id}/delete', 'AkunController@destroy');
-
-// ---------------------------------------------------------------------------
-// Master data (primary key berupa kode)
-// ---------------------------------------------------------------------------
 $router->get('/jurusan', 'JurusanController@index');
 $router->get('/jurusan/create', 'JurusanController@create');
 $router->post('/jurusan', 'JurusanController@store');
@@ -99,10 +77,6 @@ $router->post('/tahun-ajaran', 'TahunAjaranController@store');
 $router->get('/tahun-ajaran/{kode}/edit', 'TahunAjaranController@edit');
 $router->post('/tahun-ajaran/{kode}', 'TahunAjaranController@update');
 $router->post('/tahun-ajaran/{kode}/delete', 'TahunAjaranController@destroy');
-
-// ---------------------------------------------------------------------------
-// Akademik (jadwal tetap memakai id auto increment)
-// ---------------------------------------------------------------------------
 $router->get('/jadwal', 'JadwalController@index');
 $router->get('/jadwal/create', 'JadwalController@create');
 $router->post('/jadwal', 'JadwalController@store');

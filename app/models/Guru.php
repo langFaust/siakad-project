@@ -10,6 +10,7 @@ use App\Core\Model;
 class Guru extends Model
 {
     protected static string $table = 'guru';
+    protected static bool $usesTimestamps = false;
     protected static string $primaryKey = 'kode_guru';
     protected static array $fillable = ['kode_guru', 'nama_guru', 'nip', 'jenis_kelamin', 'tanggal_lahir'];
 

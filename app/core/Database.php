@@ -7,9 +7,7 @@ namespace App\Core;
 use PDO;
 use PDOException;
 
-/**
- * Koneksi database tunggal (singleton) memakai PDO.
- */
+
 class Database
 {
     private static ?PDO $connection = null;
