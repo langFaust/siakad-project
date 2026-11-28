@@ -4,7 +4,7 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
 
 ## Fitur
 
-- **Autentikasi 3 role** dengan halaman login terpisah: admin, guru, dan siswa.
+- **Autentikasi 3 role** melalui satu halaman login terpadu dengan pemilihan role: admin, guru, dan siswa.
 - Redirect otomatis ke dashboard sesuai role setelah login.
 - Proteksi CSRF pada semua request `POST`.
 - **Portal admin**: dashboard, CRUD seluruh master data, jadwal, dan manajemen akun.
@@ -22,7 +22,8 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
   - Akun login (admin/guru/siswa)
 - Pencarian data pada setiap halaman daftar.
 - Validasi server-side (required, max, email, date, time, unique, exists).
-- Tampilan responsif memakai Bootstrap 5.3 + Font Awesome.
+- Tampilan responsif memakai Tailwind CSS 3.4 + Font Awesome.
+- Identitas visual konsisten: font **Poppins**, warna utama `#393F4A`, latar putih `#FFFFFF`, tanpa gradient.
 
 ## Kebutuhan
 
@@ -70,15 +71,28 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
 
    Akses `http://localhost/siakad-mvc` juga akan diarahkan otomatis ke folder `public`.
 
-5. Login sesuai role:
+5. Build stylesheet Tailwind (hanya diperlukan jika mengubah class di view):
 
-   | Role  | Halaman Login              | Email               | Password   |
-   |-------|----------------------------|---------------------|------------|
-   | Admin | `/login`                   | `admin@siakad.test` | `admin123` |
-   | Guru  | `/login/guru`              | `guru@siakad.test`  | `guru123`  |
-   | Siswa | `/login/siswa`             | `siswa@siakad.test` | `siswa123` |
+   ```bash
+   npm install
+   npm run build:css
+   ```
 
-   Setelah login, pengguna otomatis diarahkan ke dashboard role masing-masing.
+   Hasil build tersimpan di `public/assets/css/tailwind.css` dan sudah dipakai
+   langsung oleh layout.
+
+6. Buka `/login`, pilih role, lalu masukkan kredensial:
+
+   | Role  | Email               | Password   |
+   |-------|---------------------|------------|
+   | Admin | `admin@siakad.test` | `admin123` |
+   | Guru  | `guru@siakad.test`  | `guru123`  |
+   | Siswa | `siswa@siakad.test` | `siswa123` |
+
+   Role yang dipilih harus sesuai dengan role akun. Jika tidak cocok, login ditolak
+   dan pengguna diminta memilih role yang benar. Setelah login berhasil, pengguna
+   otomatis diarahkan ke dashboard role masing-masing. Alamat lama `/login/guru`
+   dan `/login/siswa` tetap tersedia sebagai pengalihan ke halaman login terpadu.
    Akun guru/siswa harus terhubung ke data guru/siswa; pengaturannya ada di menu
    **Manajemen Akun** pada portal admin.
 
@@ -98,8 +112,8 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
 | Lihat absensi sendiri | - | - | ✅ |
 
 Akses dijaga di sisi server melalui `requireRole([...])` pada setiap controller.
-Tamu yang membuka halaman portal akan diarahkan ke halaman login role terkait,
-sedangkan user dengan role berbeda diarahkan kembali ke dashboard miliknya.
+Tamu yang membuka halaman portal akan diarahkan ke halaman login terpadu dengan
+role terkait yang sudah terpilih, sedangkan user dengan role berbeda diarahkan kembali ke dashboard miliknya.
 
 ## Struktur Folder
 
@@ -120,7 +134,7 @@ siakad-mvc/
 │   │   └── web.php             # Daftar route aplikasi
 │   └── views/
 │       ├── akun/               # Manajemen akun login (admin)
-│       ├── auth/               # Halaman login 3 role
+│       ├── auth/               # Halaman login terpadu (pemilihan role)
 │       ├── dashboard/          # Dashboard admin
 │       ├── guru/               # Portal guru
 │       ├── siswa/              # Portal siswa
@@ -135,11 +149,18 @@ siakad-mvc/
 │   ├── ERD-LRS.md              # Penjelasan lengkap ERD + LRS
 │   ├── erd.mmd / erd.png / erd.svg
 │   └── lrs.dot / lrs.png / lrs.svg
+├── resources/
+│   └── css/
+│       └── tailwind.css        # Sumber direktif Tailwind
 ├── public/                     # Satu-satunya folder yang diakses browser
-│   ├── assets/                 # CSS & JS
+│   ├── assets/
+│   │   ├── css/tailwind.css    # Hasil build Tailwind (dipakai layout)
+│   │   └── js/app.js           # Interaksi UI (sidebar, dropdown, alert)
 │   ├── .htaccess               # Rewrite ke index.php
 │   └── index.php               # Front controller
 ├── index.php                   # Redirect ke public/
+├── package.json                # Script build CSS
+├── tailwind.config.js          # Tema & pemindaian class
 └── README.md
 ```
 

@@ -86,6 +86,22 @@ function nav_active(string $path): string
 }
 
 /**
+ * Kelas Tailwind untuk tautan navigasi sidebar.
+ */
+function nav_class(string $path, bool $exact = false): string
+{
+    $isActive = $exact
+        ? current_path() === trim($path, '/')
+        : nav_active($path) === 'active';
+
+    $base = 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors';
+
+    return $base . ' ' . ($isActive
+        ? 'bg-primary text-white'
+        : 'text-gray-600 hover:bg-gray-50 hover:text-primary-900');
+}
+
+/**
  * Simpan atau ambil flash message. flash('kunci') untuk membaca, flash('kunci', $nilai) untuk menyimpan.
  */
 function flash(string $key, mixed $value = null): mixed
@@ -156,15 +172,11 @@ function auth_role(): ?string
 }
 
 /**
- * Halaman login untuk masing-masing role.
+ * Halaman login terpadu (satu halaman untuk semua role).
  */
 function role_login_path(string $role): string
 {
-    return match ($role) {
-        'guru'  => 'login/guru',
-        'siswa' => 'login/siswa',
-        default => 'login',
-    };
+    return 'login';
 }
 
 /**
@@ -214,15 +226,15 @@ function predikat(mixed $nilai): string
 }
 
 /**
- * Kelas CSS badge untuk status absensi.
+ * Kelas Tailwind badge untuk status absensi.
  */
 function status_class(string $status): string
 {
     return match ($status) {
-        'Hadir' => 'green',
-        'Izin'  => 'amber',
-        'Sakit' => 'blue',
-        default => 'red',
+        'Hadir' => 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+        'Izin'  => 'bg-amber-50 text-amber-700 ring-amber-100',
+        'Sakit' => 'bg-primary-50 text-primary-700 ring-primary-100',
+        default => 'bg-red-50 text-red-700 ring-red-100',
     };
 }
 
@@ -248,7 +260,33 @@ function field_error(array $errors, string $field): string
         return '';
     }
 
-    return '<div class="invalid-feedback d-block">' . e($errors[$field]) . '</div>';
+    return '<p class="mt-1.5 text-xs font-medium text-red-600">' . e($errors[$field]) . '</p>';
+}
+
+/**
+ * Buat URL halaman pagination dengan mempertahankan query string yang ada.
+ */
+function paginate_url(int $page): string
+{
+    $params = $_GET;
+    $params['page'] = $page;
+
+    if ($page <= 1) {
+        unset($params['page']);
+    }
+
+    $query = http_build_query($params);
+    $path = current_path();
+
+    return url($path) . ($query !== '' ? '?' . $query : '');
+}
+
+/**
+ * Ambil nomor halaman dari query string.
+ */
+function page_number(): int
+{
+    return max(1, (int) ($_GET['page'] ?? 1));
 }
 
 /**

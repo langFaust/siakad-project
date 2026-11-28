@@ -19,26 +19,13 @@ class AkunController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
-        $items = User::withRelations();
-
-        if ($keyword !== '') {
-            $items = array_values(array_filter($items, static function (array $item) use ($keyword): bool {
-                $haystack = strtolower(implode(' ', [
-                    (string) $item['name'],
-                    (string) $item['email'],
-                    (string) $item['role'],
-                    (string) ($item['nama_guru'] ?? ''),
-                    (string) ($item['nama_siswa'] ?? ''),
-                ]));
-
-                return str_contains($haystack, strtolower($keyword));
-            }));
-        }
+        $paginator = User::search($keyword, page_number());
 
         $this->view('akun.index', [
-            'title' => 'Manajemen Akun',
-            'items' => $items,
-            'q'     => $keyword,
+            'title'     => 'Manajemen Akun',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

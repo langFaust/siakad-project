@@ -17,11 +17,13 @@ class SemesterController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Semester::search($keyword, page_number());
 
         $this->view('semester.index', [
-            'title' => 'Data Semester',
-            'items' => Semester::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Semester',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

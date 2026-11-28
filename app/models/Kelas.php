@@ -13,26 +13,36 @@ class Kelas extends Model
     protected static string $primaryKey = 'kode_kelas';
     protected static array $fillable = ['kode_kelas', 'nama_kelas', 'tingkat', 'kode_jurusan', 'kode_guru'];
 
-    public static function search(?string $keyword): array
+    public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
     {
         $keyword = trim((string) $keyword);
-        $sql = 'SELECT k.*, j.nama_jurusan, g.nama_guru,
-                    (SELECT COUNT(*) FROM siswa s WHERE s.kode_kelas = k.kode_kelas) AS jumlah_siswa
-                FROM kelas k
+        $from = ' FROM kelas k
                 LEFT JOIN jurusan j ON j.kode_jurusan = k.kode_jurusan
                 LEFT JOIN guru g ON g.kode_guru = k.kode_guru';
-
+        $where = '';
         $params = [];
 
         if ($keyword !== '') {
-            $sql .= ' WHERE k.nama_kelas LIKE ? OR k.tingkat LIKE ? OR k.kode_kelas LIKE ? OR j.nama_jurusan LIKE ? OR g.nama_guru LIKE ?';
+            $where = ' WHERE k.nama_kelas LIKE ? OR k.tingkat LIKE ? OR k.kode_kelas LIKE ? OR j.nama_jurusan LIKE ? OR g.nama_guru LIKE ?';
             $like = '%' . $keyword . '%';
             $params = [$like, $like, $like, $like, $like];
         }
 
-        $sql .= ' ORDER BY k.tingkat ASC, k.nama_kelas ASC';
+        $select = 'SELECT k.*, j.nama_jurusan, g.nama_guru,
+                    (SELECT COUNT(*) FROM siswa s WHERE s.kode_kelas = k.kode_kelas) AS jumlah_siswa';
+        $order = ' ORDER BY k.tingkat ASC, k.nama_kelas ASC';
 
-        return Database::fetchAll($sql, $params);
+        if ($page > 0 && $perPage > 0) {
+            return \App\Core\Paginator::fromQuery(
+                'SELECT COUNT(*) AS total' . $from . $where,
+                $select . $from . $where . $order,
+                $params,
+                $page,
+                $perPage,
+            );
+        }
+
+        return Database::fetchAll($select . $from . $where . $order, $params);
     }
 
     public static function detail(string|int $kode): ?array

@@ -4,168 +4,245 @@ $user = auth_user();
 $role = auth_role() ?? 'admin';
 $home = role_home($role);
 $appName = (string) config('app.name', 'SIAKAD');
+$roleIcons = [
+    'admin' => 'fa-user-shield',
+    'guru'  => 'fa-chalkboard-user',
+    'siswa' => 'fa-user-graduate',
+];
+$roleIcon = $roleIcons[$role] ?? 'fa-user';
+$roleHint = match ($role) {
+    'admin' => 'Akses penuh',
+    'guru'  => 'Portal guru',
+    'siswa' => 'Portal siswa',
+    default => 'Pengguna',
+};
+$initial = strtoupper(substr((string) ($user['name'] ?? 'A'), 0, 1));
+$navIconClass = 'w-4 text-center text-[13px]';
 ?>
 <!doctype html>
-<html lang="id">
+<html lang="id" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#393F4A">
     <title><?= e($title ?? 'Dashboard') ?> &middot; <?= e($appName) ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-    <link href="<?= e(asset('css/app.css')) ?>" rel="stylesheet">
+    <link href="<?= e(asset('css/tailwind.css')) ?>" rel="stylesheet">
 </head>
-<body>
+<body class="min-h-full bg-white font-sans text-sm text-gray-600 antialiased">
 
-<div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-        <a class="sidebar-brand" href="<?= e(url($home)) ?>">
-            <span class="brand-icon"><i class="fa-solid fa-layer-group"></i></span>
-            <span>
-                <strong><?= e($appName) ?></strong>
-                <small><?= e(config('app.subtitle', 'Sistem Informasi Akademik')) ?></small>
+<a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white" href="#main-content">Lewati ke konten utama</a>
+
+<div class="min-h-screen lg:pl-64">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-out lg:translate-x-0" aria-label="Navigasi aplikasi">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-gray-100 px-5">
+            <a class="flex min-w-0 items-center gap-3" href="<?= e(url($home)) ?>">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+                    <i class="fa-solid fa-graduation-cap text-sm"></i>
+                </span>
+                <span class="min-w-0">
+                    <strong class="block truncate text-sm font-semibold tracking-tight text-primary-900"><?= e($appName) ?></strong>
+                    <small class="block truncate text-[11px] text-gray-500"><?= e(config('app.subtitle', 'Sistem Informasi Akademik')) ?></small>
+                </span>
+            </a>
+            <button class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-900 lg:hidden" type="button" data-sidebar-toggle aria-label="Tutup navigasi">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <div class="border-b border-gray-100 px-5 py-4">
+            <span class="inline-flex items-center gap-2 rounded-md bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                <i class="fa-solid <?= e($roleIcon) ?> text-[11px]"></i><?= e(role_label($role)) ?>
             </span>
-        </a>
+            <p class="mt-2 text-xs text-gray-500"><?= e($roleHint) ?></p>
+        </div>
 
-        <nav class="sidebar-nav">
-            <div class="nav-section">Menu Utama</div>
-            <a class="nav-link <?= nav_active($home) ?>" href="<?= e(url($home)) ?>">
-                <i class="fa-solid fa-border-all"></i> Dashboard
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigasi utama">
+            <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Menu Utama</p>
+            <a class="<?= nav_class($home) ?>" href="<?= e(url($home)) ?>">
+                <i class="fa-solid fa-border-all <?= $navIconClass ?>"></i> Dashboard
             </a>
 
             <?php if ($role === 'admin'): ?>
-                <div class="nav-section">Master Data</div>
-                <a class="nav-link <?= nav_active('jurusan') ?>" href="<?= e(url('jurusan')) ?>">
-                    <i class="fa-solid fa-sitemap"></i> Jurusan
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Master Data</p>
+                <a class="<?= nav_class('jurusan') ?>" href="<?= e(url('jurusan')) ?>">
+                    <i class="fa-solid fa-sitemap <?= $navIconClass ?>"></i> Jurusan
                 </a>
-                <a class="nav-link <?= nav_active('guru') ?>" href="<?= e(url('guru')) ?>">
-                    <i class="fa-solid fa-chalkboard-user"></i> Guru
+                <a class="<?= nav_class('guru') ?>" href="<?= e(url('guru')) ?>">
+                    <i class="fa-solid fa-chalkboard-user <?= $navIconClass ?>"></i> Guru
                 </a>
-                <a class="nav-link <?= nav_active('kelas') ?>" href="<?= e(url('kelas')) ?>">
-                    <i class="fa-solid fa-door-open"></i> Kelas
+                <a class="<?= nav_class('kelas') ?>" href="<?= e(url('kelas')) ?>">
+                    <i class="fa-solid fa-door-open <?= $navIconClass ?>"></i> Kelas
                 </a>
-                <a class="nav-link <?= nav_active('siswa') ?>" href="<?= e(url('siswa')) ?>">
-                    <i class="fa-solid fa-users"></i> Siswa
+                <a class="<?= nav_class('siswa') ?>" href="<?= e(url('siswa')) ?>">
+                    <i class="fa-solid fa-users <?= $navIconClass ?>"></i> Siswa
                 </a>
-                <a class="nav-link <?= nav_active('mata-pelajaran') ?>" href="<?= e(url('mata-pelajaran')) ?>">
-                    <i class="fa-solid fa-book-open"></i> Mata Pelajaran
+                <a class="<?= nav_class('mata-pelajaran') ?>" href="<?= e(url('mata-pelajaran')) ?>">
+                    <i class="fa-solid fa-book-open <?= $navIconClass ?>"></i> Mata Pelajaran
                 </a>
-                <a class="nav-link <?= nav_active('semester') ?>" href="<?= e(url('semester')) ?>">
-                    <i class="fa-solid fa-calendar-check"></i> Semester
+                <a class="<?= nav_class('semester') ?>" href="<?= e(url('semester')) ?>">
+                    <i class="fa-solid fa-calendar-check <?= $navIconClass ?>"></i> Semester
                 </a>
-                <a class="nav-link <?= nav_active('tahun-ajaran') ?>" href="<?= e(url('tahun-ajaran')) ?>">
-                    <i class="fa-solid fa-calendar-days"></i> Tahun Ajaran
-                </a>
-
-                <div class="nav-section">Akademik</div>
-                <a class="nav-link <?= nav_active('jadwal') ?>" href="<?= e(url('jadwal')) ?>">
-                    <i class="fa-solid fa-clock"></i> Jadwal Pelajaran
+                <a class="<?= nav_class('tahun-ajaran') ?>" href="<?= e(url('tahun-ajaran')) ?>">
+                    <i class="fa-solid fa-calendar-days <?= $navIconClass ?>"></i> Tahun Ajaran
                 </a>
 
-                <div class="nav-section">Sistem</div>
-                <a class="nav-link <?= nav_active('akun') ?>" href="<?= e(url('akun')) ?>">
-                    <i class="fa-solid fa-user-shield"></i> Manajemen Akun
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Akademik</p>
+                <a class="<?= nav_class('jadwal') ?>" href="<?= e(url('jadwal')) ?>">
+                    <i class="fa-solid fa-clock <?= $navIconClass ?>"></i> Jadwal Pelajaran
+                </a>
+
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Sistem</p>
+                <a class="<?= nav_class('akun') ?>" href="<?= e(url('akun')) ?>">
+                    <i class="fa-solid fa-user-shield <?= $navIconClass ?>"></i> Manajemen Akun
                 </a>
             <?php elseif ($role === 'guru'): ?>
-                <div class="nav-section">Akademik</div>
-                <a class="nav-link <?= nav_active('guru/jadwal') ?>" href="<?= e(url('guru/jadwal')) ?>">
-                    <i class="fa-solid fa-clock"></i> Jadwal Mengajar
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Akademik</p>
+                <a class="<?= nav_class('guru/jadwal') ?>" href="<?= e(url('guru/jadwal')) ?>">
+                    <i class="fa-solid fa-clock <?= $navIconClass ?>"></i> Jadwal Mengajar
                 </a>
-                <a class="nav-link <?= nav_active('guru/absensi') ?>" href="<?= e(url('guru/absensi')) ?>">
-                    <i class="fa-solid fa-clipboard-user"></i> Absensi
+                <a class="<?= nav_class('guru/absensi') ?>" href="<?= e(url('guru/absensi')) ?>">
+                    <i class="fa-solid fa-clipboard-user <?= $navIconClass ?>"></i> Absensi
                 </a>
-                <a class="nav-link <?= nav_active('guru/tugas') ?>" href="<?= e(url('guru/tugas')) ?>">
-                    <i class="fa-solid fa-file-pen"></i> Tugas
+                <a class="<?= nav_class('guru/tugas') ?>" href="<?= e(url('guru/tugas')) ?>">
+                    <i class="fa-solid fa-file-pen <?= $navIconClass ?>"></i> Tugas
                 </a>
 
-                <div class="nav-section">Penilaian</div>
-                <a class="nav-link <?= current_path() === 'guru/nilai' ? 'active' : '' ?>" href="<?= e(url('guru/nilai')) ?>">
-                    <i class="fa-solid fa-pen-to-square"></i> Input Nilai
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Penilaian</p>
+                <a class="<?= nav_class('guru/nilai', true) ?>" href="<?= e(url('guru/nilai')) ?>">
+                    <i class="fa-solid fa-pen-to-square <?= $navIconClass ?>"></i> Input Nilai
                 </a>
-                <a class="nav-link <?= nav_active('guru/nilai/rekap') ?>" href="<?= e(url('guru/nilai/rekap')) ?>">
-                    <i class="fa-solid fa-table-list"></i> Rekap Nilai
+                <a class="<?= nav_class('guru/nilai/rekap') ?>" href="<?= e(url('guru/nilai/rekap')) ?>">
+                    <i class="fa-solid fa-table-list <?= $navIconClass ?>"></i> Rekap Nilai
                 </a>
             <?php else: ?>
-                <div class="nav-section">Akademik</div>
-                <a class="nav-link <?= nav_active('siswa/jadwal') ?>" href="<?= e(url('siswa/jadwal')) ?>">
-                    <i class="fa-solid fa-clock"></i> Jadwal Pelajaran
+                <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Akademik</p>
+                <a class="<?= nav_class('siswa/jadwal') ?>" href="<?= e(url('siswa/jadwal')) ?>">
+                    <i class="fa-solid fa-clock <?= $navIconClass ?>"></i> Jadwal Pelajaran
                 </a>
-                <a class="nav-link <?= nav_active('siswa/tugas') ?>" href="<?= e(url('siswa/tugas')) ?>">
-                    <i class="fa-solid fa-file-lines"></i> Tugas
+                <a class="<?= nav_class('siswa/tugas') ?>" href="<?= e(url('siswa/tugas')) ?>">
+                    <i class="fa-solid fa-file-lines <?= $navIconClass ?>"></i> Tugas
                 </a>
-                <a class="nav-link <?= nav_active('siswa/nilai') ?>" href="<?= e(url('siswa/nilai')) ?>">
-                    <i class="fa-solid fa-star"></i> Nilai
+                <a class="<?= nav_class('siswa/nilai') ?>" href="<?= e(url('siswa/nilai')) ?>">
+                    <i class="fa-solid fa-star <?= $navIconClass ?>"></i> Nilai
                 </a>
-                <a class="nav-link <?= nav_active('siswa/absensi') ?>" href="<?= e(url('siswa/absensi')) ?>">
-                    <i class="fa-solid fa-clipboard-check"></i> Absensi
+                <a class="<?= nav_class('siswa/absensi') ?>" href="<?= e(url('siswa/absensi')) ?>">
+                    <i class="fa-solid fa-clipboard-check <?= $navIconClass ?>"></i> Absensi
                 </a>
             <?php endif; ?>
         </nav>
 
-        <div class="sidebar-user">
-            <div class="avatar"><?= e(strtoupper(substr((string) ($user['name'] ?? 'A'), 0, 1))) ?></div>
-            <div class="meta">
-                <strong><?= e($user['name'] ?? 'Pengguna') ?></strong>
-                <small><?= e(role_label($role)) ?></small>
+        <div class="shrink-0 border-t border-gray-100 p-4">
+            <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700"><?= e($initial) ?></span>
+                <div class="min-w-0 flex-1">
+                    <strong class="block truncate text-xs font-semibold text-primary-900"><?= e($user['name'] ?? 'Pengguna') ?></strong>
+                    <small class="block truncate text-[11px] text-gray-500"><?= e(role_label($role)) ?></small>
+                </div>
+                <form method="post" action="<?= e(url('logout')) ?>">
+                    <?= csrf_field() ?>
+                    <button class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600" type="submit" title="Keluar" aria-label="Keluar">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    </button>
+                </form>
             </div>
-            <form method="post" action="<?= e(url('logout')) ?>">
-                <?= csrf_field() ?>
-                <button class="btn-logout" type="submit" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
-            </form>
+            <p class="mt-3 text-[11px] text-gray-400"><?= e($appName) ?> &middot; <?= date('Y') ?></p>
         </div>
     </aside>
 
-    <div class="sidebar-overlay" data-sidebar-toggle></div>
+    <div id="sidebar-scrim" class="fixed inset-0 z-30 hidden bg-primary-950/40 lg:hidden" data-sidebar-toggle></div>
 
-    <div class="app-main">
-        <header class="topbar">
-            <button class="btn btn-light border d-lg-none" type="button" data-sidebar-toggle>
-                <i class="fa-solid fa-bars"></i>
-            </button>
-
-            <div class="topbar-title">
-                <h1><?= e($title ?? 'Dashboard') ?></h1>
-                <span><?= e(config('app.subtitle', 'Sistem Informasi Akademik')) ?></span>
+    <div class="flex min-h-screen flex-col">
+        <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
+            <div class="flex min-w-0 items-center gap-3">
+                <button class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 hover:text-primary-900 lg:hidden" type="button" data-sidebar-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <nav class="flex min-w-0 items-center gap-2 text-xs" aria-label="Breadcrumb">
+                    <span class="hidden text-gray-400 sm:inline"><?= e(role_label($role)) ?></span>
+                    <i class="fa-solid fa-angle-right hidden text-[9px] text-gray-300 sm:inline"></i>
+                    <strong class="truncate font-semibold text-primary-900"><?= e($title ?? 'Dashboard') ?></strong>
+                </nav>
             </div>
 
-            <div class="topbar-user">
-                <div class="avatar"><?= e(strtoupper(substr((string) ($user['name'] ?? 'A'), 0, 1))) ?></div>
-                <div>
-                    <strong><?= e($user['name'] ?? 'Administrator') ?></strong>
-                    <small><?= e($user['email'] ?? '') ?></small>
+            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                <span class="hidden items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-500 md:inline-flex">
+                    <i class="fa-regular fa-calendar text-[11px]"></i>
+                    <?= e(format_date(date('Y-m-d'))) ?>
+                </span>
+
+                <div class="relative" data-dropdown>
+                    <button class="flex items-center gap-2 rounded-lg p-1.5 text-left transition-colors hover:bg-gray-50" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true" aria-label="Menu akun">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white"><?= e($initial) ?></span>
+                        <span class="hidden min-w-0 sm:block">
+                            <strong class="block max-w-[160px] truncate text-xs font-semibold text-primary-900"><?= e($user['name'] ?? 'Pengguna') ?></strong>
+                            <small class="block max-w-[160px] truncate text-[11px] text-gray-500"><?= e($user['email'] ?? '') ?></small>
+                        </span>
+                        <i class="fa-solid fa-chevron-down hidden text-[9px] text-gray-400 sm:inline"></i>
+                    </button>
+                    <div class="absolute right-0 z-30 mt-2 hidden w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg" data-dropdown-menu>
+                        <div class="border-b border-gray-100 px-4 py-3">
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-700">
+                                <i class="fa-solid <?= e($roleIcon) ?> text-[9px]"></i><?= e(role_label($role)) ?>
+                            </span>
+                            <strong class="mt-2 block truncate text-sm font-semibold text-primary-900"><?= e($user['name'] ?? 'Pengguna') ?></strong>
+                            <small class="block truncate text-xs text-gray-500"><?= e($user['email'] ?? '') ?></small>
+                        </div>
+                        <div class="p-1.5">
+                            <a class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-primary-900" href="<?= e(url($home)) ?>">
+                                <i class="fa-solid fa-border-all w-4 text-center text-xs"></i> Dashboard
+                            </a>
+                            <form method="post" action="<?= e(url('logout')) ?>">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50">
+                                    <i class="fa-solid fa-right-from-bracket w-4 text-center text-xs"></i> Keluar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <main class="app-content">
-            <?php if ($message = flash('success')): ?>
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fa-solid fa-circle-check me-2"></i><?= e($message) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8" id="main-content">
+            <div class="mx-auto w-full max-w-7xl">
+                <?php if ($message = flash('success')): ?>
+                    <div class="mb-5 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="alert" data-alert>
+                        <i class="fa-solid fa-circle-check mt-0.5 text-emerald-600"></i>
+                        <span class="flex-1"><?= e($message) ?></span>
+                        <button type="button" class="text-emerald-600 transition-colors hover:text-emerald-800" data-alert-close aria-label="Tutup">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                <?php endif; ?>
 
-            <?php if ($message = flash('error')): ?>
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fa-solid fa-circle-exclamation me-2"></i><?= e($message) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
+                <?php if ($message = flash('error')): ?>
+                    <div class="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert" data-alert>
+                        <i class="fa-solid fa-circle-exclamation mt-0.5 text-red-600"></i>
+                        <span class="flex-1"><?= e($message) ?></span>
+                        <button type="button" class="text-red-600 transition-colors hover:text-red-800" data-alert-close aria-label="Tutup">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                <?php endif; ?>
 
-            <?= $content ?>
+                <?= $content ?>
+            </div>
         </main>
 
-        <footer class="app-footer">
-            &copy; <?= date('Y') ?> <?= e($appName) ?> &middot; Dibangun dengan PHP Native MVC
+        <footer class="border-t border-gray-200 px-4 py-4 sm:px-6 lg:px-8">
+            <div class="mx-auto flex w-full max-w-7xl flex-col gap-1 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
+                <span>&copy; <?= date('Y') ?> <strong class="font-medium text-gray-500"><?= e($appName) ?></strong> &middot; Sistem Informasi Akademik</span>
+                <span class="hidden sm:inline">PHP Native MVC</span>
+            </div>
         </footer>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
 </body>
 </html>

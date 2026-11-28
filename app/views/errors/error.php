@@ -1,46 +1,33 @@
+<?php
+$homePath = auth_check() ? role_home(auth_role() ?? 'admin') : role_login_path('admin');
+$homeLabel = auth_check() ? 'Kembali ke Dashboard' : 'Kembali ke Login';
+$appName = (string) config('app.name', 'SIAKAD');
+?>
 <!doctype html>
-<html lang="id">
+<html lang="id" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title ?? 'Terjadi Kesalahan') ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #4c1d95);
-            font-family: system-ui, sans-serif;
-            padding: 1.5rem;
-        }
-        .error-card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 3rem 2.5rem;
-            max-width: 520px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, .25);
-        }
-        .error-code {
-            font-size: 5rem;
-            font-weight: 800;
-            line-height: 1;
-            background: linear-gradient(90deg, #7c3aed, #4f46e5);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .error-card h1 { font-size: 1.35rem; margin: 1rem 0 .5rem; }
-        .error-card p { color: #64748b; margin-bottom: 1.75rem; }
-    </style>
+    <meta name="theme-color" content="#393F4A">
+    <title><?= e($title ?? 'Terjadi Kesalahan') ?> &middot; <?= e($appName) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="<?= e(asset('css/tailwind.css')) ?>" rel="stylesheet">
 </head>
-<body>
-    <div class="error-card">
-        <div class="error-code"><?= e((string) http_response_code()) ?></div>
-        <h1><?= e($title ?? 'Terjadi Kesalahan') ?></h1>
-        <p><?= e($detail ?? 'Permintaan Anda tidak dapat diproses.') ?></p>
-        <a href="<?= e(url('dashboard')) ?>" class="btn btn-primary px-4">Kembali ke Dashboard</a>
-    </div>
+<body class="flex min-h-screen items-center justify-center bg-white px-5 py-10 font-sans text-sm text-gray-600 antialiased">
+    <main class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-card">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-white">
+            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <p class="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Error <?= e((string) http_response_code()) ?></p>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-primary-900"><?= e($title ?? 'Terjadi Kesalahan') ?></h1>
+        <p class="mt-2 text-sm leading-relaxed text-gray-500"><?= e($detail ?? 'Permintaan Anda tidak dapat diproses.') ?></p>
+        <a href="<?= e(url($homePath)) ?>" class="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+            <i class="fa-solid fa-arrow-left text-xs"></i><?= e($homeLabel) ?>
+        </a>
+        <p class="mt-6 text-xs text-gray-400">&copy; <?= date('Y') ?> <?= e($appName) ?></p>
+    </main>
 </body>
 </html>

@@ -31,6 +31,37 @@ class User extends Model
         );
     }
 
+    public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
+    {
+        $keyword = trim((string) $keyword);
+        $from = ' FROM users u
+             LEFT JOIN guru g ON g.kode_guru = u.kode_guru
+             LEFT JOIN siswa s ON s.nis = u.nis';
+        $where = '';
+        $params = [];
+
+        if ($keyword !== '') {
+            $where = ' WHERE u.name LIKE ? OR u.email LIKE ? OR u.role LIKE ? OR g.nama_guru LIKE ? OR s.nama LIKE ?';
+            $like = '%' . $keyword . '%';
+            $params = [$like, $like, $like, $like, $like];
+        }
+
+        $select = 'SELECT u.*, g.nama_guru, s.nama AS nama_siswa';
+        $order = " ORDER BY FIELD(u.role, 'admin', 'guru', 'siswa'), u.name ASC";
+
+        if ($page > 0 && $perPage > 0) {
+            return \App\Core\Paginator::fromQuery(
+                'SELECT COUNT(*) AS total' . $from . $where,
+                $select . $from . $where . $order,
+                $params,
+                $page,
+                $perPage,
+            );
+        }
+
+        return Database::fetchAll($select . $from . $where . $order, $params);
+    }
+
     public static function updatePassword(int $id, string $password): bool
     {
         return Database::execute(

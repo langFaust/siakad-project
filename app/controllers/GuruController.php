@@ -17,11 +17,13 @@ class GuruController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Guru::search($keyword, page_number());
 
         $this->view('guru.index', [
-            'title' => 'Data Guru',
-            'items' => Guru::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Guru',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

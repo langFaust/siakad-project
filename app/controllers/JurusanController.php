@@ -17,11 +17,13 @@ class JurusanController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Jurusan::search($keyword, page_number());
 
         $this->view('jurusan.index', [
-            'title' => 'Data Jurusan',
-            'items' => Jurusan::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Jurusan',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

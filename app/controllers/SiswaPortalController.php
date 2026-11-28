@@ -51,7 +51,6 @@ class SiswaPortalController extends Controller
             'siswa'       => $this->siswa,
             'jadwal'      => $jadwal,
             'tugas'       => array_slice($tugas, 0, 5),
-            'nilai'       => array_slice($nilai, 0, 5),
             'rekap'       => $rekap,
             'totalTugas'  => count($tugas),
             'totalNilai'  => count($nilai),
@@ -61,10 +60,30 @@ class SiswaPortalController extends Controller
 
     public function jadwal(): void
     {
+        $days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+        $selectedHari = (string) ($_GET['hari'] ?? '');
+
+        if (!in_array($selectedHari, $days, true)) {
+            $selectedHari = 'Senin';
+        }
+
+        $allItems = Jadwal::forKelas((string) $this->siswa['kode_kelas']);
+        $groupedItems = array_fill_keys($days, []);
+
+        foreach ($allItems as $item) {
+            $hari = (string) ($item['hari'] ?? '');
+
+            if (isset($groupedItems[$hari])) {
+                $groupedItems[$hari][] = $item;
+            }
+        }
+
         $this->view('siswa.jadwal', [
-            'title' => 'Jadwal Pelajaran',
-            'items' => Jadwal::forKelas((string) $this->siswa['kode_kelas']),
-            'siswa' => $this->siswa,
+            'title'        => 'Jadwal Pelajaran',
+            'groupedItems' => $groupedItems,
+            'days'         => $days,
+            'selectedHari' => $selectedHari,
+            'siswa'        => $this->siswa,
         ]);
     }
 

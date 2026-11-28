@@ -17,11 +17,13 @@ class MataPelajaranController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = MataPelajaran::search($keyword, page_number());
 
         $this->view('mata-pelajaran.index', [
-            'title' => 'Mata Pelajaran',
-            'items' => MataPelajaran::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Mata Pelajaran',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

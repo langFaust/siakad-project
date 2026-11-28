@@ -12,10 +12,6 @@ use App\Core\Router;
 $router->get('/', 'HomeController@index');
 $router->get('/login', 'AuthController@loginForm');
 $router->post('/login', 'AuthController@login');
-$router->get('/login/guru', 'AuthController@loginGuruForm');
-$router->post('/login/guru', 'AuthController@loginGuru');
-$router->get('/login/siswa', 'AuthController@loginSiswaForm');
-$router->post('/login/siswa', 'AuthController@loginSiswa');
 $router->post('/logout', 'AuthController@logout');
 $router->get('/dashboard', 'DashboardController@index');
 

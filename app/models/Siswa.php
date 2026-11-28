@@ -15,25 +15,35 @@ class Siswa extends Model
         'nis', 'nama', 'nisn', 'jenis_kelamin', 'tanggal_lahir', 'alamat', 'kode_kelas',
     ];
 
-    public static function search(?string $keyword): array
+    public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
     {
         $keyword = trim((string) $keyword);
-        $sql = 'SELECT s.*, k.nama_kelas, k.tingkat, k.kode_kelas, j.nama_jurusan
-                FROM siswa s
+        $from = ' FROM siswa s
                 LEFT JOIN kelas k ON k.kode_kelas = s.kode_kelas
                 LEFT JOIN jurusan j ON j.kode_jurusan = k.kode_jurusan';
-
+        $where = '';
         $params = [];
 
         if ($keyword !== '') {
-            $sql .= ' WHERE s.nama LIKE ? OR s.nis LIKE ? OR s.nisn LIKE ? OR k.nama_kelas LIKE ?';
+            $where = ' WHERE s.nama LIKE ? OR s.nis LIKE ? OR s.nisn LIKE ? OR k.nama_kelas LIKE ?';
             $like = '%' . $keyword . '%';
             $params = [$like, $like, $like, $like];
         }
 
-        $sql .= ' ORDER BY s.nama ASC';
+        $select = 'SELECT s.*, k.nama_kelas, k.tingkat, k.kode_kelas, j.nama_jurusan';
+        $order = ' ORDER BY s.nama ASC';
 
-        return Database::fetchAll($sql, $params);
+        if ($page > 0 && $perPage > 0) {
+            return \App\Core\Paginator::fromQuery(
+                'SELECT COUNT(*) AS total' . $from . $where,
+                $select . $from . $where . $order,
+                $params,
+                $page,
+                $perPage,
+            );
+        }
+
+        return Database::fetchAll($select . $from . $where . $order, $params);
     }
 
     public static function latest(int $limit = 5): array

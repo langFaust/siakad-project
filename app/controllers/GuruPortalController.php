@@ -44,9 +44,29 @@ class GuruPortalController extends Controller
 
     public function jadwal(): void
     {
+        $days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+        $selectedHari = (string) ($_GET['hari'] ?? '');
+
+        if (!in_array($selectedHari, $days, true)) {
+            $selectedHari = 'Senin';
+        }
+
+        $allItems = Jadwal::forGuru($this->kodeGuru);
+        $groupedItems = array_fill_keys($days, []);
+
+        foreach ($allItems as $item) {
+            $hari = (string) ($item['hari'] ?? '');
+
+            if (isset($groupedItems[$hari])) {
+                $groupedItems[$hari][] = $item;
+            }
+        }
+
         $this->view('guru.jadwal', [
-            'title'  => 'Jadwal Mengajar',
-            'items'  => Jadwal::forGuru($this->kodeGuru),
+            'title'        => 'Jadwal Mengajar',
+            'groupedItems' => $groupedItems,
+            'days'         => $days,
+            'selectedHari' => $selectedHari,
         ]);
     }
 

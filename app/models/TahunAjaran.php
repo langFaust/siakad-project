@@ -13,20 +13,29 @@ class TahunAjaran extends Model
     protected static string $primaryKey = 'kode_tahun_ajaran';
     protected static array $fillable = ['kode_tahun_ajaran', 'tahun_mulai', 'tahun_selesai'];
 
-    public static function search(?string $keyword): array
+    public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
     {
         $keyword = trim((string) $keyword);
+        $where = '';
+        $params = [];
 
-        if ($keyword === '') {
-            return static::all('tahun_mulai ASC');
+        if ($keyword !== '') {
+            $where = ' WHERE tahun_mulai LIKE ? OR tahun_selesai LIKE ? OR kode_tahun_ajaran LIKE ?';
+            $like = '%' . $keyword . '%';
+            $params = [$like, $like, $like];
         }
 
-        return Database::fetchAll(
-            'SELECT * FROM tahun_ajaran
-             WHERE tahun_mulai LIKE ? OR tahun_selesai LIKE ? OR kode_tahun_ajaran LIKE ?
-             ORDER BY tahun_mulai ASC',
-            ['%' . $keyword . '%', '%' . $keyword . '%', '%' . $keyword . '%']
-        );
+        if ($page > 0 && $perPage > 0) {
+            return \App\Core\Paginator::fromQuery(
+                'SELECT COUNT(*) AS total FROM tahun_ajaran' . $where,
+                'SELECT * FROM tahun_ajaran' . $where . ' ORDER BY tahun_mulai ASC',
+                $params,
+                $page,
+                $perPage,
+            );
+        }
+
+        return Database::fetchAll('SELECT * FROM tahun_ajaran' . $where . ' ORDER BY tahun_mulai ASC', $params);
     }
 
     public static function options(): array

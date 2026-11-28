@@ -18,11 +18,13 @@ class SiswaController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Siswa::search($keyword, page_number());
 
         $this->view('siswa.index', [
-            'title' => 'Data Siswa',
-            'items' => Siswa::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Siswa',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

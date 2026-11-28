@@ -1,53 +1,63 @@
-<div class="page-head">
-    <div>
-        <h2>Nilai Saya</h2>
-        <p>Nilai tugas, UTS, dan UAS yang sudah diinput oleh guru.</p>
+<div class="mb-6">
+    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Akademik</span>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary-900">Nilai Saya</h1>
+    <p class="mt-1 text-sm text-gray-500">Nilai tugas, UTS, dan UAS yang sudah diinput oleh guru.</p>
+</div>
+
+<div class="mb-4 grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-card">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Mata Pelajaran Dinilai</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-primary-900"><?= count($items) ?></p>
+            </div>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                <i class="fa-solid fa-book-open text-sm"></i>
+            </span>
+        </div>
+    </div>
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-card">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Rata-rata Nilai Akhir</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-primary-900"><?= $rataRata === null ? '-' : e((string) $rataRata) ?></p>
+            </div>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                <i class="fa-solid fa-chart-line text-sm"></i>
+            </span>
+        </div>
     </div>
 </div>
 
-<div class="row g-3 mb-1">
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div>
-                <div class="label">Mata Pelajaran Dinilai</div>
-                <div class="value"><?= count($items) ?></div>
-            </div>
-            <div class="stat-icon blue"><i class="fa-solid fa-book-open"></i></div>
+<div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
+        <div class="flex items-center gap-2 text-sm font-semibold text-primary-900">
+            <i class="fa-solid fa-star text-xs text-gray-400"></i>
+            <span>Rincian Nilai</span>
         </div>
+        <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-100"><?= count($items) ?> mata pelajaran</span>
     </div>
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div>
-                <div class="label">Rata-rata Nilai Akhir</div>
-                <div class="value"><?= $rataRata === null ? '-' : e((string) $rataRata) ?></div>
-            </div>
-            <div class="stat-icon green"><i class="fa-solid fa-chart-line"></i></div>
-        </div>
-    </div>
-</div>
-
-<div class="card mt-3">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0 align-middle">
-            <thead>
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[880px] text-left text-sm">
+            <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                 <tr>
-                    <th style="width:60px;">No</th>
-                    <th>Mata Pelajaran</th>
-                    <th>Semester</th>
-                    <th>Tahun Ajaran</th>
-                    <th class="text-center">Tugas</th>
-                    <th class="text-center">UTS</th>
-                    <th class="text-center">UAS</th>
-                    <th class="text-center">Akhir</th>
-                    <th class="text-center">Predikat</th>
+                    <th scope="col" class="w-14 px-5 py-3 font-semibold">No</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Mata Pelajaran</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Semester</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Tahun Ajaran</th>
+                    <th scope="col" class="px-5 py-3 text-center font-semibold">Tugas</th>
+                    <th scope="col" class="px-5 py-3 text-center font-semibold">UTS</th>
+                    <th scope="col" class="px-5 py-3 text-center font-semibold">UAS</th>
+                    <th scope="col" class="px-5 py-3 text-center font-semibold">Akhir</th>
+                    <th scope="col" class="px-5 py-3 text-center font-semibold">Predikat</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-100">
                 <?php if ($items === []): ?>
                     <tr>
-                        <td colspan="9">
-                            <div class="empty-state">
-                                <i class="fa-solid fa-star"></i>
+                        <td colspan="9" class="px-5 py-12">
+                            <div class="flex flex-col items-center gap-2 text-center text-sm text-gray-400">
+                                <i class="fa-solid fa-star text-xl"></i>
                                 Belum ada nilai yang diinput.
                             </div>
                         </td>
@@ -56,20 +66,20 @@
 
                 <?php foreach ($items as $index => $item): ?>
                     <?php $akhir = nilai_akhir($item['nilai_tugas'], $item['nilai_uts'], $item['nilai_uas']); ?>
-                    <tr>
-                        <td><?= $index + 1 ?></td>
-                        <td class="fw-semibold"><?= e($item['nama_mapel']) ?></td>
-                        <td><?= e($item['nama_semester']) ?></td>
-                        <td class="small"><?= e(($item['tahun_mulai'] ?? '') . '/' . ($item['tahun_selesai'] ?? '')) ?></td>
-                        <td class="text-center"><?= $item['nilai_tugas'] === null ? '-' : e((string) (float) $item['nilai_tugas']) ?></td>
-                        <td class="text-center"><?= $item['nilai_uts'] === null ? '-' : e((string) (float) $item['nilai_uts']) ?></td>
-                        <td class="text-center"><?= $item['nilai_uas'] === null ? '-' : e((string) (float) $item['nilai_uas']) ?></td>
-                        <td class="text-center">
-                            <span class="badge-soft <?= $akhir !== null && $akhir >= 75 ? 'green' : 'amber' ?>">
+                    <tr class="transition-colors hover:bg-gray-50/70">
+                        <td class="px-5 py-3.5 text-gray-500"><?= $index + 1 ?></td>
+                        <td class="px-5 py-3.5 font-medium text-primary-900"><?= e($item['nama_mapel']) ?></td>
+                        <td class="px-5 py-3.5 text-gray-500"><?= e($item['nama_semester']) ?></td>
+                        <td class="px-5 py-3.5 text-xs text-gray-500"><?= e(($item['tahun_mulai'] ?? '') . '/' . ($item['tahun_selesai'] ?? '')) ?></td>
+                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_tugas'] === null ? '-' : e((string) (float) $item['nilai_tugas']) ?></td>
+                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_uts'] === null ? '-' : e((string) (float) $item['nilai_uts']) ?></td>
+                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_uas'] === null ? '-' : e((string) (float) $item['nilai_uas']) ?></td>
+                        <td class="px-5 py-3.5 text-center">
+                            <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset <?= $akhir !== null && $akhir >= 75 ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-amber-50 text-amber-700 ring-amber-100' ?>">
                                 <?= $akhir === null ? '-' : e((string) $akhir) ?>
                             </span>
                         </td>
-                        <td class="text-center fw-semibold"><?= e(predikat($akhir)) ?></td>
+                        <td class="px-5 py-3.5 text-center text-xs font-semibold text-primary-900"><?= e(predikat($akhir)) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

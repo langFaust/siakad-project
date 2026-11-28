@@ -19,11 +19,13 @@ class KelasController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Kelas::search($keyword, page_number());
 
         $this->view('kelas.index', [
-            'title' => 'Data Kelas',
-            'items' => Kelas::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Kelas',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

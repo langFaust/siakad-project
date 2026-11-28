@@ -11,38 +11,47 @@ class AuthController extends Controller
 {
     public function loginForm(): void
     {
-        $this->showLogin('admin');
-    }
+        if (auth_check()) {
+            $this->redirect(role_home(auth_role() ?? 'admin'));
+        }
 
-    public function loginGuruForm(): void
-    {
-        $this->showLogin('guru');
-    }
+        $demos = [
+            'admin' => ['email' => 'admin@siakad.test', 'password' => 'admin123'],
+            'guru'  => ['email' => 'guru@siakad.test', 'password' => 'guru123'],
+            'siswa' => ['email' => 'siswa@siakad.test', 'password' => 'siswa123'],
+        ];
 
-    public function loginSiswaForm(): void
-    {
-        $this->showLogin('siswa');
+        $this->view('auth.login', [
+            'title'  => 'Masuk',
+            'action' => 'login',
+            'demos'  => $demos,
+        ], 'layouts.auth');
     }
 
     public function login(): void
     {
-        $this->attempt('admin');
-    }
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
 
-    public function loginGuru(): void
-    {
-        $this->attempt('guru');
-    }
+        $errors = $this->validate(
+            ['email' => $email, 'password' => $password],
+            [
+                'email'    => 'required|email',
+                'password' => 'required',
+            ]
+        );
 
-    public function loginSiswa(): void
-    {
-        $this->attempt('siswa');
+        if ($errors !== []) {
+            flash('errors', $errors);
+            flash('old', ['email' => $email]);
+            $this->redirect('login');
+        }
+
+        $this->attempt($email, $password);
     }
 
     public function logout(): void
     {
-        $role = auth_role() ?? 'admin';
-
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
@@ -60,76 +69,32 @@ class AuthController extends Controller
 
         session_destroy();
 
-        header('Location: ' . url(role_login_path($role)));
+        header('Location: ' . url('login'));
         exit;
     }
 
-    private function showLogin(string $role): void
+    private function attempt(string $email, string $password): void
     {
-        if (auth_check()) {
-            $this->redirect(role_home(auth_role() ?? 'admin'));
-        }
-
-        $demo = match ($role) {
-            'guru'  => ['email' => 'guru@siakad.test', 'password' => 'guru123'],
-            'siswa' => ['email' => 'siswa@siakad.test', 'password' => 'siswa123'],
-            default => ['email' => 'admin@siakad.test', 'password' => 'admin123'],
-        };
-
-        $this->view('auth.login', [
-            'title'  => 'Login ' . role_label($role),
-            'role'   => $role,
-            'action' => role_login_path($role),
-            'demo'   => $demo,
-        ], 'layouts.auth');
-    }
-
-    private function attempt(string $role): void
-    {
-        $loginPath = role_login_path($role);
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
-
-        $errors = $this->validate(
-            ['email' => $email, 'password' => $password],
-            ['email' => 'required|email', 'password' => 'required']
-        );
-
-        if ($errors !== []) {
-            flash('errors', $errors);
-            flash('old', ['email' => $email]);
-            $this->redirect($loginPath);
-        }
-
         $user = User::findByEmail($email);
 
         if ($user === null || !password_verify($password, (string) $user['password'])) {
             flash('errors', ['password' => 'Email atau password salah.']);
             flash('old', ['email' => $email]);
-            $this->redirect($loginPath);
+            $this->redirect('login');
         }
 
         $userRole = (string) ($user['role'] ?? 'admin');
 
-        if ($userRole !== $role) {
-            flash('errors', [
-                'password' => 'Akun ini terdaftar sebagai ' . role_label($userRole)
-                    . '. Silakan masuk melalui halaman login ' . role_label($userRole) . '.',
-            ]);
-            flash('old', ['email' => $email]);
-            $this->redirect($loginPath);
-        }
-
-        if ($role === 'guru' && empty($user['kode_guru'])) {
+        if ($userRole === 'guru' && empty($user['kode_guru'])) {
             flash('errors', ['password' => 'Akun guru ini belum terhubung ke data guru. Hubungi administrator.']);
             flash('old', ['email' => $email]);
-            $this->redirect($loginPath);
+            $this->redirect('login');
         }
 
-        if ($role === 'siswa' && empty($user['nis'])) {
+        if ($userRole === 'siswa' && empty($user['nis'])) {
             flash('errors', ['password' => 'Akun siswa ini belum terhubung ke data siswa. Hubungi administrator.']);
             flash('old', ['email' => $email]);
-            $this->redirect($loginPath);
+            $this->redirect('login');
         }
 
         session_regenerate_id(true);

@@ -13,18 +13,29 @@ class Guru extends Model
     protected static string $primaryKey = 'kode_guru';
     protected static array $fillable = ['kode_guru', 'nama_guru', 'nip', 'jenis_kelamin', 'tanggal_lahir'];
 
-    public static function search(?string $keyword): array
+    public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
     {
         $keyword = trim((string) $keyword);
+        $where = '';
+        $params = [];
 
-        if ($keyword === '') {
-            return static::all('nama_guru ASC');
+        if ($keyword !== '') {
+            $where = ' WHERE nama_guru LIKE ? OR nip LIKE ? OR kode_guru LIKE ?';
+            $like = '%' . $keyword . '%';
+            $params = [$like, $like, $like];
         }
 
-        return Database::fetchAll(
-            'SELECT * FROM guru WHERE nama_guru LIKE ? OR nip LIKE ? OR kode_guru LIKE ? ORDER BY nama_guru ASC',
-            ['%' . $keyword . '%', '%' . $keyword . '%', '%' . $keyword . '%']
-        );
+        if ($page > 0 && $perPage > 0) {
+            return \App\Core\Paginator::fromQuery(
+                'SELECT COUNT(*) AS total FROM guru' . $where,
+                'SELECT * FROM guru' . $where . ' ORDER BY nama_guru ASC',
+                $params,
+                $page,
+                $perPage,
+            );
+        }
+
+        return Database::fetchAll('SELECT * FROM guru' . $where . ' ORDER BY nama_guru ASC', $params);
     }
 
     public static function options(): array

@@ -17,11 +17,13 @@ class TahunAjaranController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = TahunAjaran::search($keyword, page_number());
 
         $this->view('tahun-ajaran.index', [
-            'title' => 'Data Tahun Ajaran',
-            'items' => TahunAjaran::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Data Tahun Ajaran',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 

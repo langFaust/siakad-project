@@ -8,6 +8,7 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 |---|---|---|
 | ERD | [erd.png](erd.png) · [erd.svg](erd.svg) | [erd.mmd](erd.mmd) |
 | LRS | [lrs.png](lrs.png) · [lrs.svg](lrs.svg) | [lrs.dot](lrs.dot) |
+| DBML | — | [erd.dbml](erd.dbml) (buka di https://dbdiagram.io/d) |
 
 > ERD menekankan **hubungan antar-entitas dan kardinalitas**, sedangkan LRS menekankan **struktur record/field setiap tabel** beserta primary key dan foreign key.
 
@@ -139,8 +140,9 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 | 4 | `kode_kelas` | `VARCHAR(20)` | FK | Kelas yang dijadwalkan. |
 | 5 | `kode_semester` | `VARCHAR(20)` | FK | Semester jadwal. |
 | 6 | `kode_tahun_ajaran` | `VARCHAR(20)` | FK | Tahun ajaran jadwal. |
-| 7 | `jam_masuk` | `TIME` | - | Jam mulai pelajaran. |
-| 8 | `jam_keluar` | `TIME` | - | Jam selesai pelajaran. |
+| 7 | `hari` | `ENUM('Senin','Selasa','Rabu','Kamis','Jumat')` | - | Hari pelaksanaan pelajaran. |
+| 8 | `jam_masuk` | `TIME` | - | Jam mulai pelajaran. |
+| 9 | `jam_keluar` | `TIME` | - | Jam selesai pelajaran. |
 
 #### Tabel `nilai`
 
@@ -222,6 +224,7 @@ nilai_akhir = (30% × nilai_tugas) + (30% × nilai_uts) + (40% × nilai_uas)
 4. `nilai` tidak menyimpan `kode_kelas` karena kelas siswa sudah dapat ditelusuri melalui `nilai.nis → siswa.kode_kelas`.
 5. `absensi` terhubung ke `jadwal`, sehingga status kehadiran selalu terikat pada mata pelajaran, guru, kelas, semester, dan tahun ajaran yang sesuai.
 6. Tabel `users` tidak memakai foreign key gabungan; validasi role dan relasi `kode_guru`/`nis` dilakukan di aplikasi (`AkunController`).
+7. Tabel `jadwal` memiliki kolom `hari` (Senin–Jumat) beserta `jam_masuk` dan `jam_keluar` untuk menentukan slot waktu pelajaran.
 
 ---
 
@@ -242,3 +245,5 @@ curl -X POST -H "Content-Type: text/plain" \
 ```
 
 Untuk mengubah diagram, edit `docs/erd.mmd` atau `docs/lrs.dot`, lalu jalankan perintah di atas. Versi PNG dapat dibuat dengan mengganti `/svg` menjadi `/png`.
+
+Diagram DBML juga dapat dibuka langsung di [dbdiagram.io](https://dbdiagram.io/d) dengan menyalin isi `docs/erd.dbml`.

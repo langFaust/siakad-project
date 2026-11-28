@@ -22,11 +22,13 @@ class JadwalController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $paginator = Jadwal::search($keyword, page_number());
 
         $this->view('jadwal.index', [
-            'title' => 'Jadwal Pelajaran',
-            'items' => Jadwal::search($keyword),
-            'q'     => $keyword,
+            'title'     => 'Jadwal Pelajaran',
+            'items'     => $paginator->items,
+            'paginator' => $paginator,
+            'q'         => $keyword,
         ]);
     }
 
@@ -113,6 +115,7 @@ class JadwalController extends Controller
     private function formData(): array
     {
         return [
+            'hari'              => trim((string) ($_POST['hari'] ?? '')),
             'kode_matkul'       => trim((string) ($_POST['kode_matkul'] ?? '')),
             'kode_guru'         => trim((string) ($_POST['kode_guru'] ?? '')),
             'kode_kelas'        => trim((string) ($_POST['kode_kelas'] ?? '')),
@@ -126,6 +129,7 @@ class JadwalController extends Controller
     private function rules(): array
     {
         return [
+            'hari'              => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat',
             'kode_matkul'       => 'required|exists:mata_pelajaran,kode_matkul',
             'kode_guru'         => 'required|exists:guru,kode_guru',
             'kode_kelas'        => 'required|exists:kelas,kode_kelas',
