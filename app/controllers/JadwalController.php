@@ -9,7 +9,6 @@ use App\Models\Guru;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\MataPelajaran;
-use App\Models\Semester;
 use App\Models\TahunAjaran;
 
 class JadwalController extends Controller
@@ -22,13 +21,35 @@ class JadwalController extends Controller
     public function index(): void
     {
         $keyword = trim((string) ($_GET['q'] ?? ''));
-        $paginator = Jadwal::search($keyword, page_number());
+        $kodeTahunAjaran = trim((string) ($_GET['kode_tahun_ajaran'] ?? ''));
+        $kodeKelas = trim((string) ($_GET['kode_kelas'] ?? ''));
+        $items = Jadwal::search($keyword, 0, 0, $kodeTahunAjaran, $kodeKelas);
+        $dayOrder = [
+            'Senin' => 1,
+            'Selasa' => 2,
+            'Rabu' => 3,
+            'Kamis' => 4,
+            'Jumat' => 5,
+        ];
+        usort($items, static function (array $left, array $right) use ($dayOrder): int {
+            $dayComparison = ($dayOrder[$left['hari'] ?? ''] ?? 99) <=> ($dayOrder[$right['hari'] ?? ''] ?? 99);
+
+            if ($dayComparison !== 0) {
+                return $dayComparison;
+            }
+
+            return strcmp((string) ($left['jam_masuk'] ?? ''), (string) ($right['jam_masuk'] ?? ''));
+        });
 
         $this->view('jadwal.index', [
-            'title'     => 'Jadwal Pelajaran',
-            'items'     => $paginator->items,
-            'paginator' => $paginator,
-            'q'         => $keyword,
+            'title'  => 'Jadwal Pelajaran',
+            'items'  => $items,
+            'total'  => count($items),
+            'q'      => $keyword,
+            'kodeTahunAjaran' => $kodeTahunAjaran,
+            'kodeKelas'      => $kodeKelas,
+            'tahunAjaran'    => TahunAjaran::options(),
+            'kelas'          => Kelas::options(),
         ]);
     }
 
@@ -46,6 +67,7 @@ class JadwalController extends Controller
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules());
         $errors = $this->checkTimeRange($data, $errors);
+        $errors = $this->checkConflict($data, $errors);
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -84,6 +106,7 @@ class JadwalController extends Controller
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules(), (int) $id);
         $errors = $this->checkTimeRange($data, $errors);
+        $errors = $this->checkConflict($data, $errors, (int) $id);
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -116,10 +139,9 @@ class JadwalController extends Controller
     {
         return [
             'hari'              => trim((string) ($_POST['hari'] ?? '')),
-            'kode_matkul'       => trim((string) ($_POST['kode_matkul'] ?? '')),
+            'kode_mapel'        => trim((string) ($_POST['kode_mapel'] ?? '')),
             'kode_guru'         => trim((string) ($_POST['kode_guru'] ?? '')),
             'kode_kelas'        => trim((string) ($_POST['kode_kelas'] ?? '')),
-            'kode_semester'     => trim((string) ($_POST['kode_semester'] ?? '')),
             'kode_tahun_ajaran' => trim((string) ($_POST['kode_tahun_ajaran'] ?? '')),
             'jam_masuk'         => trim((string) ($_POST['jam_masuk'] ?? '')),
             'jam_keluar'        => trim((string) ($_POST['jam_keluar'] ?? '')),
@@ -130,14 +152,38 @@ class JadwalController extends Controller
     {
         return [
             'hari'              => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat',
-            'kode_matkul'       => 'required|exists:mata_pelajaran,kode_matkul',
+            'kode_mapel'        => 'required|exists:mata_pelajaran,kode_mapel',
             'kode_guru'         => 'required|exists:guru,kode_guru',
             'kode_kelas'        => 'required|exists:kelas,kode_kelas',
-            'kode_semester'     => 'required|exists:semester,kode_semester',
             'kode_tahun_ajaran' => 'required|exists:tahun_ajaran,kode_tahun_ajaran',
             'jam_masuk'         => 'required|time',
             'jam_keluar'        => 'required|time',
         ];
+    }
+
+    private function checkConflict(array $data, array $errors, ?int $ignoreId = null): array
+    {
+        if ($errors !== [] || !$this->isCompleteForConflict($data)) {
+            return $errors;
+        }
+
+        $conflict = Jadwal::hasConflict($data, $ignoreId);
+        if ($conflict !== null) {
+            $errors['jadwal'] = $conflict;
+        }
+
+        return $errors;
+    }
+
+    private function isCompleteForConflict(array $data): bool
+    {
+        foreach (['kode_tahun_ajaran', 'kode_kelas', 'kode_guru', 'hari', 'jam_masuk', 'jam_keluar'] as $field) {
+            if (($data[$field] ?? '') === '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function checkTimeRange(array $data, array $errors): array
@@ -162,7 +208,6 @@ class JadwalController extends Controller
             'mapel'        => MataPelajaran::options(),
             'guru'         => Guru::options(),
             'kelas'        => Kelas::options(),
-            'semester'     => Semester::options(),
             'tahun_ajaran' => TahunAjaran::options(),
         ];
     }

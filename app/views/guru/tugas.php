@@ -31,9 +31,9 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
 
     <div class="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
         <div>
-            <label class="<?= $labelClass ?>" for="jadwal_id">Jadwal / Kelas <span class="text-red-500">*</span></label>
+            <label class="<?= $labelClass ?>" for="jadwal_id">Mata Pelajaran - Kelas <span class="text-red-500">*</span></label>
             <select class="<?= $inputClass ?>" id="jadwal_id" name="jadwal_id" required>
-                <option value="">-- Pilih jadwal --</option>
+                <option value="">-- Pilih mata pelajaran - kelas --</option>
                 <?php foreach ($jadwalOptions as $id => $label): ?>
                     <option value="<?= (int) $id ?>" <?= selected_if($old['jadwal_id'] ?? '', $id) ?>><?= e($label) ?></option>
                 <?php endforeach; ?>
@@ -51,6 +51,16 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
                 maxlength="255"
                 required
             >
+        </div>
+
+        <div>
+            <label class="<?= $labelClass ?>" for="kode_semester">Semester <span class="text-red-500">*</span></label>
+            <select class="<?= $inputClass ?>" id="kode_semester" name="kode_semester" required>
+                <option value="">-- Pilih semester --</option>
+                <?php foreach ($semesterOptions as $kode => $nama): ?>
+                    <option value="<?= e($kode) ?>" <?= selected_if($old['kode_semester'] ?? '', $kode) ?>><?= e($nama) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
 
         <div>

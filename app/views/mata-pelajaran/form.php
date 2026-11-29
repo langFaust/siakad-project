@@ -12,7 +12,7 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
     <div>
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Master Data</span>
         <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary-900"><?= e($title) ?></h1>
-        <p class="mt-1 text-sm text-gray-500"><?= $isEdit ? 'Perbarui mata pelajaran. Kode matkul tidak dapat diubah.' : 'Tambahkan mata pelajaran baru.' ?></p>
+        <p class="mt-1 text-sm text-gray-500"><?= $isEdit ? 'Perbarui mata pelajaran. Kode Mapel tidak dapat diubah.' : 'Tambahkan mata pelajaran baru.' ?></p>
     </div>
     <div>
         <a href="<?= e(url('mata-pelajaran')) ?>" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
@@ -34,13 +34,13 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
 
     <div class="grid gap-5 p-5 sm:grid-cols-3 sm:p-6">
         <div>
-            <label class="<?= $labelClass ?>" for="kode_matkul">Kode Matkul <span class="text-red-500">*</span></label>
+            <label class="<?= $labelClass ?>" for="kode_mapel">Kode Mapel <span class="text-red-500">*</span></label>
             <input
                 type="text"
-                id="kode_matkul"
-                name="kode_matkul"
-                class="<?= $inputClass ?> <?= isset($errors['kode_matkul']) ? $inputInvalid : $inputNormal ?> <?= $isEdit ? 'cursor-not-allowed bg-gray-50 text-gray-500' : '' ?>"
-                value="<?= e(old_value($old, $item ?? [], 'kode_matkul')) ?>"
+                id="kode_mapel"
+                name="kode_mapel"
+                class="<?= $inputClass ?> <?= isset($errors['kode_mapel']) ? $inputInvalid : $inputNormal ?> <?= $isEdit ? 'cursor-not-allowed bg-gray-50 text-gray-500' : '' ?>"
+                value="<?= e(old_value($old, $item ?? [], 'kode_mapel')) ?>"
                 placeholder="Contoh: MP-WEB"
                 maxlength="20"
                 <?= $isEdit ? 'readonly' : '' ?>
@@ -50,7 +50,7 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
             <?php if ($isEdit): ?>
                 <p class="mt-1.5 flex items-center gap-1.5 text-xs text-gray-500"><i class="fa-solid fa-lock text-[10px]"></i><span>Primary key tidak dapat diubah.</span></p>
             <?php endif; ?>
-            <?= field_error($errors, 'kode_matkul') ?>
+            <?= field_error($errors, 'kode_mapel') ?>
         </div>
 
         <div class="sm:col-span-2">

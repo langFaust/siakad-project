@@ -16,9 +16,9 @@ class AuthController extends Controller
         }
 
         $demos = [
-            'admin' => ['email' => 'admin@siakad.test', 'password' => 'admin123'],
-            'guru'  => ['email' => 'guru@siakad.test', 'password' => 'guru123'],
-            'siswa' => ['email' => 'siswa@siakad.test', 'password' => 'siswa123'],
+            'admin' => ['identifier' => 'admin@siakad.test', 'password' => 'admin123'],
+            'guru'  => ['identifier' => '19850101', 'password' => 'guru123'],
+            'siswa' => ['identifier' => '2024001', 'password' => 'siswa123'],
         ];
 
         $this->view('auth.login', [
@@ -30,24 +30,24 @@ class AuthController extends Controller
 
     public function login(): void
     {
-        $email = trim((string) ($_POST['email'] ?? ''));
+        $identifier = trim((string) ($_POST['identifier'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
 
         $errors = $this->validate(
-            ['email' => $email, 'password' => $password],
+            ['identifier' => $identifier, 'password' => $password],
             [
-                'email'    => 'required|email',
-                'password' => 'required',
+                'identifier' => 'required',
+                'password'   => 'required',
             ]
         );
 
         if ($errors !== []) {
             flash('errors', $errors);
-            flash('old', ['email' => $email]);
+            flash('old', ['identifier' => $identifier]);
             $this->redirect('login');
         }
 
-        $this->attempt($email, $password);
+        $this->attempt($identifier, $password);
     }
 
     public function logout(): void
@@ -73,13 +73,13 @@ class AuthController extends Controller
         exit;
     }
 
-    private function attempt(string $email, string $password): void
+    private function attempt(string $identifier, string $password): void
     {
-        $user = User::findByEmail($email);
+        $user = User::findByIdentifier($identifier);
 
         if ($user === null || !password_verify($password, (string) $user['password'])) {
-            flash('errors', ['password' => 'Email atau password salah.']);
-            flash('old', ['email' => $email]);
+            flash('errors', ['password' => 'Email/NIP/NIS atau password salah.']);
+            flash('old', ['identifier' => $identifier]);
             $this->redirect('login');
         }
 
@@ -87,13 +87,13 @@ class AuthController extends Controller
 
         if ($userRole === 'guru' && empty($user['kode_guru'])) {
             flash('errors', ['password' => 'Akun guru ini belum terhubung ke data guru. Hubungi administrator.']);
-            flash('old', ['email' => $email]);
+            flash('old', ['identifier' => $identifier]);
             $this->redirect('login');
         }
 
         if ($userRole === 'siswa' && empty($user['nis'])) {
             flash('errors', ['password' => 'Akun siswa ini belum terhubung ke data siswa. Hubungi administrator.']);
-            flash('old', ['email' => $email]);
+            flash('old', ['identifier' => $identifier]);
             $this->redirect('login');
         }
 

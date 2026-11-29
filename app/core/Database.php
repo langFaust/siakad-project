@@ -74,4 +74,19 @@ class Database
     {
         return self::connection()->lastInsertId();
     }
+
+    public static function beginTransaction(): bool
+    {
+        return self::connection()->beginTransaction();
+    }
+
+    public static function commit(): bool
+    {
+        return self::connection()->commit();
+    }
+
+    public static function rollBack(): bool
+    {
+        return self::connection()->rollBack();
+    }
 }

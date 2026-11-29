@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Models\Guru;
+use App\Models\User;
 
 class GuruController extends Controller
 {
@@ -40,6 +42,9 @@ class GuruController extends Controller
     {
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules());
+        if (!$this->isValidDate($data['tanggal_lahir'])) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
+        }
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -47,7 +52,20 @@ class GuruController extends Controller
             $this->redirect('guru/create');
         }
 
-        Guru::create($data);
+        try {
+            Database::beginTransaction();
+            Guru::create($data);
+            User::createForGuru($data);
+            Database::commit();
+        } catch (\Throwable $exception) {
+            if (Database::connection()->inTransaction()) {
+                Database::rollBack();
+            }
+            flash('error', 'Data guru dan akun login gagal dibuat. Tidak ada data yang disimpan.');
+            flash('old', $data);
+            $this->redirect('guru/create');
+        }
+
         flash('success', 'Data guru berhasil ditambahkan.');
         $this->redirect('guru');
     }
@@ -77,6 +95,9 @@ class GuruController extends Controller
 
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules(), $kode);
+        if (!$this->isValidDate($data['tanggal_lahir'])) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
+        }
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -84,7 +105,20 @@ class GuruController extends Controller
             $this->redirect('guru/' . $kode . '/edit');
         }
 
-        Guru::update($kode, $data);
+        try {
+            Database::beginTransaction();
+            Guru::update($kode, $data);
+            User::syncGuru($kode, $data['nama_guru']);
+            Database::commit();
+        } catch (\Throwable $exception) {
+            if (Database::connection()->inTransaction()) {
+                Database::rollBack();
+            }
+            flash('error', 'Data guru gagal diperbarui.');
+            flash('old', $data);
+            $this->redirect('guru/' . $kode . '/edit');
+        }
+
         flash('success', 'Data guru berhasil diperbarui.');
         $this->redirect('guru');
     }
@@ -125,5 +159,14 @@ class GuruController extends Controller
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'tanggal_lahir' => 'required|date',
         ];
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $matches)) {
+            return false;
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]);
     }
 }

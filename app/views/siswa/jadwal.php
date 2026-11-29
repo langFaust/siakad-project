@@ -40,14 +40,13 @@
                         <th scope="col" class="px-5 py-3 font-semibold">Mata Pelajaran</th>
                         <th scope="col" class="px-5 py-3 font-semibold">Guru</th>
                         <th scope="col" class="px-5 py-3 font-semibold">Jam</th>
-                        <th scope="col" class="px-5 py-3 font-semibold">Semester</th>
                         <th scope="col" class="px-5 py-3 font-semibold">Tahun Ajaran</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     <?php if ($dayItems === []): ?>
                         <tr>
-                            <td colspan="6" class="px-5 py-12">
+                            <td colspan="5" class="px-5 py-12">
                                 <div class="flex flex-col items-center gap-2 text-center text-sm text-gray-400">
                                     <i class="fa-solid fa-clock text-xl"></i>
                                     Tidak ada jadwal pada hari <?= e($day) ?>.
@@ -64,7 +63,6 @@
                             <td class="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-gray-500">
                                 <?= e(substr((string) $item['jam_masuk'], 0, 5)) ?>&ndash;<?= e(substr((string) $item['jam_keluar'], 0, 5)) ?>
                             </td>
-                            <td class="px-5 py-3.5 text-gray-500"><?= e($item['nama_semester'] ?? '-') ?></td>
                             <td class="px-5 py-3.5 text-xs text-gray-500"><?= e(($item['tahun_mulai'] ?? '') . '/' . ($item['tahun_selesai'] ?? '')) ?></td>
                         </tr>
                     <?php endforeach; ?>

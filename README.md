@@ -4,7 +4,7 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
 
 ## Fitur
 
-- **Autentikasi 3 role** melalui satu halaman login terpadu dengan pemilihan role: admin, guru, dan siswa.
+- **Autentikasi 3 role** melalui satu halaman login terpadu: admin memakai email, guru memakai 8 angka pertama NIP, dan siswa memakai NIS.
 - Redirect otomatis ke dashboard sesuai role setelah login.
 - Proteksi CSRF pada semua request `POST`.
 - **Portal admin**: dashboard, CRUD seluruh master data, jadwal, dan manajemen akun.
@@ -81,19 +81,17 @@ Aplikasi Sistem Informasi Akademik (SIAKAD) sederhana dengan arsitektur **MVC (M
    Hasil build tersimpan di `public/assets/css/tailwind.css` dan sudah dipakai
    langsung oleh layout.
 
-6. Buka `/login`, pilih role, lalu masukkan kredensial:
+6. Buka `/login`, lalu masukkan kredensial sesuai role:
 
-   | Role  | Email               | Password   |
-   |-------|---------------------|------------|
-   | Admin | `admin@siakad.test` | `admin123` |
-   | Guru  | `guru@siakad.test`  | `guru123`  |
-   | Siswa | `siswa@siakad.test` | `siswa123` |
+   | Role  | Email / NIP / NIS           | Password   |
+   |-------|-----------------------------|------------|
+   | Admin | `admin@siakad.test` (email) | `admin123` |
+   | Guru  | `19850101` (8 angka pertama NIP) | `guru123`  |
+   | Siswa | `2024001` (NIS)             | `siswa123` |
 
-   Role yang dipilih harus sesuai dengan role akun. Jika tidak cocok, login ditolak
-   dan pengguna diminta memilih role yang benar. Setelah login berhasil, pengguna
-   otomatis diarahkan ke dashboard role masing-masing. Alamat lama `/login/guru`
-   dan `/login/siswa` tetap tersedia sebagai pengalihan ke halaman login terpadu.
-   Akun guru/siswa harus terhubung ke data guru/siswa; pengaturannya ada di menu
+   Admin masuk dengan email, guru dengan 8 angka pertama NIP, dan siswa dengan NIS. Setelah login
+   berhasil, pengguna otomatis diarahkan ke dashboard role masing-masing. Akun
+   guru/siswa harus terhubung ke data guru/siswa; pengaturannya ada di menu
    **Manajemen Akun** pada portal admin.
 
 ## Role & Hak Akses
@@ -134,7 +132,7 @@ siakad-mvc/
 │   │   └── web.php             # Daftar route aplikasi
 │   └── views/
 │       ├── akun/               # Manajemen akun login (admin)
-│       ├── auth/               # Halaman login terpadu (pemilihan role)
+│       ├── auth/               # Halaman login terpadu (email/NIP/NIS)
 │       ├── dashboard/          # Dashboard admin
 │       ├── guru/               # Portal guru
 │       ├── siswa/              # Portal siswa
@@ -222,7 +220,7 @@ Skema di `database/schema.sql` mengikuti migration `siakad-kel3`, dengan penyesu
 | `guru` | `kode_guru` |
 | `kelas` | `kode_kelas` |
 | `siswa` | `nis` |
-| `mata_pelajaran` | `kode_matkul` |
+| `mata_pelajaran` | `kode_mapel` |
 | `semester` | `kode_semester` |
 | `tahun_ajaran` | `kode_tahun_ajaran` |
 | `jadwal` | `id` (auto increment) |
@@ -235,16 +233,16 @@ Foreign key ikut memakai kode tersebut:
 - `kelas.kode_jurusan` → `jurusan.kode_jurusan`
 - `kelas.kode_guru` → `guru.kode_guru`
 - `siswa.kode_kelas` → `kelas.kode_kelas`
-- `jadwal.kode_matkul` → `mata_pelajaran.kode_matkul`
+- `jadwal.kode_mapel` → `mata_pelajaran.kode_mapel`
 - `jadwal.kode_guru` → `guru.kode_guru`
 - `jadwal.kode_kelas` → `kelas.kode_kelas`
 - `jadwal.kode_semester` → `semester.kode_semester`
 - `jadwal.kode_tahun_ajaran` → `tahun_ajaran.kode_tahun_ajaran`
 - `nilai.nis` → `siswa.nis`
-- `nilai.kode_matkul` → `mata_pelajaran.kode_matkul`
+- `nilai.kode_mapel` → `mata_pelajaran.kode_mapel`
 - `nilai.kode_semester` → `semester.kode_semester`
 - `nilai.kode_tahun_ajaran` → `tahun_ajaran.kode_tahun_ajaran`
-- `tugas.kode_matkul` → `mata_pelajaran.kode_matkul`
+- `tugas.kode_mapel` → `mata_pelajaran.kode_mapel`
 - `tugas.kode_kelas` → `kelas.kode_kelas`
 - `tugas.kode_guru` → `guru.kode_guru`
 - `absensi.jadwal_id` → `jadwal.id`

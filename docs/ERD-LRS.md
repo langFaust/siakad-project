@@ -36,9 +36,9 @@ Sumber acuan: [`database/schema.sql`](../database/schema.sql).
 | 2 | `guru` | `kelas` | 1 : N | `kelas.kode_guru` | Guru menjadi wali kelas pada banyak kelas. |
 | 3 | `guru` | `jadwal` | 1 : N | `jadwal.kode_guru` | Guru mengajar pada banyak jadwal. |
 | 4 | `guru` | `tugas` | 1 : N | `tugas.kode_guru` | Guru memberi banyak tugas. |
-| 5 | `mata_pelajaran` | `jadwal` | 1 : N | `jadwal.kode_matkul` | Satu mapel dapat dijadwalkan berkali-kali. |
-| 6 | `mata_pelajaran` | `nilai` | 1 : N | `nilai.kode_matkul` | Satu mapel memiliki banyak nilai siswa. |
-| 7 | `mata_pelajaran` | `tugas` | 1 : N | `tugas.kode_matkul` | Satu mapel memiliki banyak tugas. |
+| 5 | `mata_pelajaran` | `jadwal` | 1 : N | `jadwal.kode_mapel` | Satu mapel dapat dijadwalkan berkali-kali. |
+| 6 | `mata_pelajaran` | `nilai` | 1 : N | `nilai.kode_mapel` | Satu mapel memiliki banyak nilai siswa. |
+| 7 | `mata_pelajaran` | `tugas` | 1 : N | `tugas.kode_mapel` | Satu mapel memiliki banyak tugas. |
 | 8 | `kelas` | `siswa` | 1 : N | `siswa.kode_kelas` | Satu kelas berisi banyak siswa. |
 | 9 | `kelas` | `jadwal` | 1 : N | `jadwal.kode_kelas` | Satu kelas memiliki banyak jadwal. |
 | 10 | `kelas` | `tugas` | 1 : N | `tugas.kode_kelas` | Satu kelas menerima banyak tugas. |
@@ -112,7 +112,7 @@ Versi LRS mandiri tersedia di [`LRS.md`](LRS.md).
 
 | No | Field | Tipe | Key | Keterangan |
 |---|---|---|---|---|
-| 1 | `kode_matkul` | `VARCHAR(20)` | PK | Kode unik mata pelajaran. |
+| 1 | `kode_mapel` | `VARCHAR(20)` | PK | Kode unik mata pelajaran. |
 | 2 | `nama_mapel` | `VARCHAR(255)` | - | Nama mata pelajaran. |
 
 #### Tabel `semester`
@@ -137,7 +137,7 @@ Versi LRS mandiri tersedia di [`LRS.md`](LRS.md).
 | No | Field | Tipe | Key | Keterangan |
 |---|---|---|---|---|
 | 1 | `id` | `BIGINT UNSIGNED` | PK | Auto increment. |
-| 2 | `kode_matkul` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_matkul`. |
+| 2 | `kode_mapel` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_mapel`. |
 | 3 | `kode_guru` | `VARCHAR(20)` | FK | Guru pengampu, mengacu ke `guru.kode_guru`. |
 | 4 | `kode_kelas` | `VARCHAR(20)` | FK | Kelas yang dijadwalkan. |
 | 5 | `kode_semester` | `VARCHAR(20)` | FK | Semester jadwal. |
@@ -152,14 +152,14 @@ Versi LRS mandiri tersedia di [`LRS.md`](LRS.md).
 |---|---|---|---|---|
 | 1 | `id` | `BIGINT UNSIGNED` | PK | Auto increment. |
 | 2 | `nis` | `VARCHAR(17)` | FK | Mengacu ke `siswa.nis`. |
-| 3 | `kode_matkul` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_matkul`. |
+| 3 | `kode_mapel` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_mapel`. |
 | 4 | `kode_semester` | `VARCHAR(20)` | FK | Mengacu ke `semester.kode_semester`. |
 | 5 | `kode_tahun_ajaran` | `VARCHAR(20)` | FK | Mengacu ke `tahun_ajaran.kode_tahun_ajaran`. |
 | 6 | `nilai_tugas` | `DECIMAL(5,2)` | - | Nilai tugas, boleh kosong. |
 | 7 | `nilai_uts` | `DECIMAL(5,2)` | - | Nilai UTS, boleh kosong. |
 | 8 | `nilai_uas` | `DECIMAL(5,2)` | - | Nilai UAS, boleh kosong. |
 
-**Unique key:** `(nis, kode_matkul, kode_semester, kode_tahun_ajaran)` — mencegah duplikasi nilai untuk siswa, mapel, semester, dan tahun ajaran yang sama.
+**Unique key:** `(nis, kode_mapel, kode_semester, kode_tahun_ajaran)` — mencegah duplikasi nilai untuk siswa, mapel, semester, dan tahun ajaran yang sama.
 
 **Nilai akhir** tidak disimpan di tabel. Aplikasi menghitungnya dengan rumus:
 
@@ -172,7 +172,7 @@ nilai_akhir = (30% × nilai_tugas) + (30% × nilai_uts) + (40% × nilai_uas)
 | No | Field | Tipe | Key | Keterangan |
 |---|---|---|---|---|
 | 1 | `id` | `BIGINT UNSIGNED` | PK | Auto increment. |
-| 2 | `kode_matkul` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_matkul`. |
+| 2 | `kode_mapel` | `VARCHAR(20)` | FK | Mengacu ke `mata_pelajaran.kode_mapel`. |
 | 3 | `kode_kelas` | `VARCHAR(20)` | FK | Mengacu ke `kelas.kode_kelas`. |
 | 4 | `kode_guru` | `VARCHAR(20)` | FK | Guru pembuat tugas. |
 | 5 | `judul` | `VARCHAR(255)` | - | Judul tugas. |
@@ -205,8 +205,8 @@ nilai_akhir = (30% × nilai_tugas) + (30% × nilai_uts) + (40% × nilai_uas)
 | 4 | `email_verified_at` | `TIMESTAMP` | - | Waktu verifikasi email. |
 | 5 | `password` | `VARCHAR(255)` | - | Hash password. |
 | 6 | `role` | `ENUM('admin', 'guru', 'siswa')` | - | Role pengguna. |
-| 7 | `kode_guru` | `VARCHAR(20)` | FK | Relasi opsional ke `guru.kode_guru`. |
-| 8 | `nis` | `VARCHAR(17)` | FK | Relasi opsional ke `siswa.nis`. |
+| 7 | `kode_guru` | `VARCHAR(20)` | FK, UK | Relasi opsional ke `guru.kode_guru`; satu guru hanya boleh punya satu akun. |
+| 8 | `nis` | `VARCHAR(17)` | FK, UK | Relasi opsional ke `siswa.nis`; satu siswa hanya boleh punya satu akun. |
 | 9 | `remember_token` | `VARCHAR(100)` | - | Token remember me. |
 
 **Aturan relasi akun:**
@@ -215,6 +215,7 @@ nilai_akhir = (30% × nilai_tugas) + (30% × nilai_uts) + (40% × nilai_uas)
 - Role `guru` wajib memiliki `kode_guru` yang valid.
 - Role `siswa` wajib memiliki `nis` yang valid.
 - `kode_guru` dan `nis` boleh `NULL` karena akun admin tidak memerlukannya.
+- `kode_guru` dan `nis` bersifat **UNIQUE**: satu guru/siswa hanya boleh memiliki satu akun. Beberapa nilai `NULL` tetap diperbolehkan, sehingga banyak akun admin tidak saling bentrok.
 
 ---
 
@@ -225,7 +226,7 @@ nilai_akhir = (30% × nilai_tugas) + (30% × nilai_uts) + (40% × nilai_uas)
 3. `kelas` menyimpan `kode_guru` sebagai wali kelas; guru pengampu mata pelajaran disimpan di `jadwal.kode_guru`.
 4. `nilai` tidak menyimpan `kode_kelas` karena kelas siswa sudah dapat ditelusuri melalui `nilai.nis → siswa.kode_kelas`.
 5. `absensi` terhubung ke `jadwal`, sehingga status kehadiran selalu terikat pada mata pelajaran, guru, kelas, semester, dan tahun ajaran yang sesuai.
-6. Tabel `users` tidak memakai foreign key gabungan; validasi role dan relasi `kode_guru`/`nis` dilakukan di aplikasi (`AkunController`).
+6. Tabel `users` tidak memakai foreign key gabungan; validasi role dan relasi `kode_guru`/`nis` dilakukan di aplikasi (`AkunController`), sedangkan keunikan relasi ditegakkan oleh `UNIQUE KEY` pada kedua kolom.
 7. Tabel `jadwal` memiliki kolom `hari` (Senin–Jumat) beserta `jam_masuk` dan `jam_keluar` untuk menentukan slot waktu pelajaran.
 
 ---

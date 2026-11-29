@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Models\Absensi;
 use App\Models\Jadwal;
 use App\Models\Nilai;
+use App\Models\PengaturanNilai;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\Tugas;
 
@@ -73,32 +76,71 @@ class GuruPortalController extends Controller
     public function nilai(): void
     {
         $selectedId = (int) ($_GET['jadwal'] ?? 0);
+        $semesterOptions = Semester::options();
+        $selectedSemester = trim((string) ($_GET['semester'] ?? (array_key_first($semesterOptions) ?? '')));
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $sort = trim((string) ($_GET['sort'] ?? 'nama'));
+        $direction = trim((string) ($_GET['direction'] ?? 'asc'));
         $selectedJadwal = null;
         $siswa = [];
         $nilaiMap = [];
+        $tugas = [];
+        $taskScores = [];
 
         if ($selectedId > 0) {
             $selectedJadwal = $this->jadwalMilik($selectedId);
-            $siswa = Siswa::byKelas((string) $selectedJadwal['kode_kelas']);
-            $nilaiMap = Nilai::forJadwal($selectedJadwal);
+            $siswa = Nilai::rekapForJadwal($selectedJadwal, $search, $sort, $direction, $selectedSemester);
+            foreach ($siswa as $row) {
+                $nilaiMap[(string) $row['nis']] = $row;
+            }
+            $tugas = Tugas::forJadwal($selectedJadwal, $selectedSemester);
+            $taskScores = Tugas::scoresForJadwal(
+                $selectedJadwal,
+                array_map(static fn (array $row): string => (string) $row['nis'], $siswa),
+                $selectedSemester
+            );
         }
 
         $this->view('guru.nilai', [
             'title'          => 'Input Nilai',
-            'jadwalOptions'  => Jadwal::optionsForGuru($this->kodeGuru),
+            'jadwalOptions'  => Jadwal::optionsForPenilaian($this->kodeGuru),
             'selectedId'     => $selectedId,
+            'semesterOptions'=> $semesterOptions,
+            'selectedSemester' => $selectedSemester,
             'selectedJadwal' => $selectedJadwal,
             'siswa'          => $siswa,
             'nilaiMap'       => $nilaiMap,
+            'tugas'          => $tugas,
+            'taskScores'     => $taskScores,
+            'search'         => $search,
+            'sort'           => $sort,
+            'direction'      => $direction,
+            'bobot'          => PengaturanNilai::current(),
         ]);
     }
 
     public function nilaiStore(): void
     {
         $jadwalId = (int) ($_POST['jadwal_id'] ?? 0);
+        $semesterOptions = Semester::options();
+        $selectedSemester = trim((string) ($_POST['kode_semester'] ?? ''));
+        if (!isset($semesterOptions[$selectedSemester])) {
+            flash('error', 'Semester penilaian tidak valid.');
+            $this->redirect('guru/nilai?jadwal=' . $jadwalId);
+        }
         $jadwal = $this->jadwalMilik($jadwalId);
         $siswa = Siswa::byKelas((string) $jadwal['kode_kelas']);
         $input = is_array($_POST['nilai'] ?? null) ? $_POST['nilai'] : [];
+        $taskInput = is_array($_POST['tugas_nilai'] ?? null) ? $_POST['tugas_nilai'] : [];
+        $tasks = Tugas::forJadwal($jadwal, $selectedSemester);
+        $allowedNis = [];
+        foreach ($siswa as $murid) {
+            $allowedNis[(string) $murid['nis']] = true;
+        }
+        $allowedTasks = [];
+        foreach ($tasks as $task) {
+            $allowedTasks[(int) $task['id']] = true;
+        }
 
         $errors = [];
         $clean = [];
@@ -124,49 +166,129 @@ class GuruPortalController extends Controller
             }
         }
 
-        if ($errors !== []) {
-            flash('errors', $errors);
-            $this->redirect('guru/nilai?jadwal=' . $jadwalId);
-        }
-
-        foreach ($clean as $nis => $komponen) {
-            if ($komponen['tugas'] === null && $komponen['uts'] === null && $komponen['uas'] === null) {
+        foreach ($taskInput as $taskId => $scores) {
+            if (!isset($allowedTasks[(int) $taskId]) || !is_array($scores)) {
                 continue;
             }
 
-            Nilai::upsert(
-                (string) $nis,
-                (string) $jadwal['kode_matkul'],
-                (string) $jadwal['kode_semester'],
-                (string) $jadwal['kode_tahun_ajaran'],
-                $komponen['tugas'],
-                $komponen['uts'],
-                $komponen['uas']
-            );
+            foreach ($scores as $nis => $raw) {
+                if (!isset($allowedNis[(string) $nis])) {
+                    continue;
+                }
+
+                $raw = trim((string) $raw);
+                if ($raw !== '' && (!is_numeric($raw) || (float) $raw < 0 || (float) $raw > 100)) {
+                    $errors['nilai'] = 'Nilai tugas harus berupa angka antara 0 sampai 100.';
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            flash('errors', $errors);
+            $this->redirect('guru/nilai?jadwal=' . $jadwalId . '&semester=' . rawurlencode($selectedSemester));
+        }
+
+        try {
+            Database::beginTransaction();
+
+            foreach ($clean as $nis => $komponen) {
+                if (!isset($allowedNis[(string) $nis])) {
+                    continue;
+                }
+
+                if ($komponen['tugas'] !== null || $komponen['uts'] !== null || $komponen['uas'] !== null) {
+                    Nilai::upsert(
+                        (string) $nis,
+                        (string) $jadwal['kode_mapel'],
+                        $selectedSemester,
+                        (string) $jadwal['kode_tahun_ajaran'],
+                        $komponen['tugas'],
+                        $komponen['uts'],
+                        $komponen['uas']
+                    );
+                }
+            }
+
+            $affectedNis = [];
+            foreach ($taskInput as $taskId => $scores) {
+                if (!isset($allowedTasks[(int) $taskId]) || !is_array($scores)) {
+                    continue;
+                }
+
+                foreach ($scores as $nis => $raw) {
+                    $nis = (string) $nis;
+                    if (!isset($allowedNis[$nis])) {
+                        continue;
+                    }
+
+                    $value = trim((string) $raw);
+                    Nilai::upsertTaskScore(
+                        (int) $taskId,
+                        $nis,
+                        $value === '' ? null : round((float) $value, 2)
+                    );
+                    $affectedNis[$nis] = true;
+                }
+            }
+
+            foreach (array_keys($affectedNis) as $nis) {
+                Nilai::updateTaskAverage((string) $nis, $jadwal, $selectedSemester);
+            }
+
+            Database::commit();
+        } catch (\Throwable $exception) {
+            if (Database::connection()->inTransaction()) {
+                Database::rollBack();
+            }
+            flash('error', 'Nilai gagal disimpan. Silakan coba lagi.');
+            $this->redirect('guru/nilai?jadwal=' . $jadwalId . '&semester=' . rawurlencode($selectedSemester));
         }
 
         flash('success', 'Nilai berhasil disimpan.');
-        $this->redirect('guru/nilai?jadwal=' . $jadwalId);
+        $this->redirect('guru/nilai?jadwal=' . $jadwalId . '&semester=' . rawurlencode($selectedSemester));
     }
 
     public function rekap(): void
     {
-        $rows = Nilai::rekapForGuru($this->kodeGuru);
+        $selectedId = (int) ($_GET['jadwal'] ?? 0);
+        $semesterOptions = Semester::options();
+        $selectedSemester = trim((string) ($_GET['semester'] ?? (array_key_first($semesterOptions) ?? '')));
+        $selectedJadwal = $selectedId > 0 ? $this->jadwalMilik($selectedId) : null;
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $sort = trim((string) ($_GET['sort'] ?? 'nama'));
+        $direction = trim((string) ($_GET['direction'] ?? 'asc'));
+        $rows = $selectedJadwal === null
+            ? []
+            : Nilai::rekapForJadwal($selectedJadwal, $search, $sort, $direction, $selectedSemester);
+        $bobot = PengaturanNilai::current();
 
         $akhir = [];
+        $lengkap = 0;
 
         foreach ($rows as $row) {
-            $nilai = nilai_akhir($row['nilai_tugas'], $row['nilai_uts'], $row['nilai_uas']);
+            $nilai = nilai_akhir($row['nilai_tugas'], $row['nilai_uts'], $row['nilai_uas'], $bobot);
 
             if ($nilai !== null) {
                 $akhir[] = $nilai;
+                $lengkap++;
             }
         }
 
         $this->view('guru.rekap', [
-            'title'   => 'Rekap Nilai',
-            'items'   => $rows,
-            'rataRata' => $akhir === [] ? null : round(array_sum($akhir) / count($akhir), 2),
+            'title'          => 'Rekap Nilai',
+            'items'          => $rows,
+            'jadwalOptions'  => Jadwal::optionsForPenilaian($this->kodeGuru),
+            'selectedId'     => $selectedId,
+            'semesterOptions'=> $semesterOptions,
+            'selectedSemester' => $selectedSemester,
+            'selectedJadwal' => $selectedJadwal,
+            'search'         => $search,
+            'sort'           => $sort,
+            'direction'      => $direction,
+            'bobot'          => $bobot,
+            'lengkap'        => $lengkap,
+            'belumLengkap'   => count($rows) - $lengkap,
+            'rataRata'       => $akhir === [] ? null : round(array_sum($akhir) / count($akhir), 2),
         ]);
     }
 
@@ -241,7 +363,8 @@ class GuruPortalController extends Controller
         $this->view('guru.tugas', [
             'title'         => 'Tugas',
             'items'         => Tugas::forGuru($this->kodeGuru),
-            'jadwalOptions' => Jadwal::optionsForGuru($this->kodeGuru),
+            'jadwalOptions' => Jadwal::optionsForMapelKelas($this->kodeGuru),
+            'semesterOptions' => Semester::options(),
         ]);
     }
 
@@ -253,12 +376,14 @@ class GuruPortalController extends Controller
         $data = [
             'judul'             => trim((string) ($_POST['judul'] ?? '')),
             'deskripsi'         => trim((string) ($_POST['deskripsi'] ?? '')),
+            'kode_semester'     => trim((string) ($_POST['kode_semester'] ?? '')),
             'tanggal_diberikan' => trim((string) ($_POST['tanggal_diberikan'] ?? date('Y-m-d'))),
             'tenggat'           => trim((string) ($_POST['tenggat'] ?? '')),
         ];
 
         $errors = $this->validate($data, [
             'judul'             => 'required|max:255',
+            'kode_semester'     => 'required|exists:semester,kode_semester',
             'tanggal_diberikan' => 'required|date',
             'tenggat'           => 'required|date',
         ]);
@@ -282,9 +407,11 @@ class GuruPortalController extends Controller
         }
 
         Tugas::create([
-            'kode_matkul'       => (string) $jadwal['kode_matkul'],
+            'kode_mapel'        => (string) $jadwal['kode_mapel'],
             'kode_kelas'        => (string) $jadwal['kode_kelas'],
             'kode_guru'         => $this->kodeGuru,
+            'kode_semester'     => $data['kode_semester'],
+            'kode_tahun_ajaran' => (string) $jadwal['kode_tahun_ajaran'],
             'judul'             => $data['judul'],
             'deskripsi'         => $data['deskripsi'] === '' ? null : $data['deskripsi'],
             'tanggal_diberikan' => $data['tanggal_diberikan'],

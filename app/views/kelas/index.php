@@ -58,7 +58,7 @@
                         </td>
                         <td class="px-5 py-3.5 font-medium text-primary-900"><?= e($item['nama_kelas']) ?></td>
                         <td class="hidden px-5 py-3.5 md:table-cell">
-                            <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">Tingkat <?= e($item['tingkat']) ?></span>
+                            <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"><?= e($item['tingkat']) ?></span>
                         </td>
                         <td class="hidden px-5 py-3.5 text-gray-500 lg:table-cell"><?= e($item['nama_jurusan'] ?? '-') ?></td>
                         <td class="hidden px-5 py-3.5 text-gray-500 lg:table-cell"><?= e($item['nama_guru'] ?? '-') ?></td>

@@ -54,7 +54,7 @@ digraph LRS {
         mata_pelajaran [label=<
             <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3">
                 <TR><TD COLSPAN="3" BGCOLOR="#1e3a8a"><FONT COLOR="white"><B>mata_pelajaran</B></FONT></TD></TR>
-                <TR><TD ALIGN="LEFT"><U>kode_matkul</U></TD><TD ALIGN="LEFT">VARCHAR(20)</TD><TD ALIGN="CENTER">PK</TD></TR>
+                <TR><TD ALIGN="LEFT"><U>kode_mapel</U></TD><TD ALIGN="LEFT">VARCHAR(20)</TD><TD ALIGN="CENTER">PK</TD></TR>
                 <TR><TD ALIGN="LEFT">nama_mapel</TD><TD ALIGN="LEFT">VARCHAR(255)</TD><TD ALIGN="CENTER"> </TD></TR>
             </TABLE>>];
 
@@ -108,7 +108,7 @@ digraph LRS {
             <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3">
                 <TR><TD COLSPAN="3" BGCOLOR="#047857"><FONT COLOR="white"><B>jadwal</B></FONT></TD></TR>
                 <TR><TD ALIGN="LEFT"><U>id</U></TD><TD ALIGN="LEFT">BIGINT UNSIGNED</TD><TD ALIGN="CENTER">PK</TD></TR>
-                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_matkul</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
+                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_mapel</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_guru</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_kelas</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_semester</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
@@ -123,7 +123,7 @@ digraph LRS {
                 <TR><TD COLSPAN="3" BGCOLOR="#047857"><FONT COLOR="white"><B>nilai</B></FONT></TD></TR>
                 <TR><TD ALIGN="LEFT"><U>id</U></TD><TD ALIGN="LEFT">BIGINT UNSIGNED</TD><TD ALIGN="CENTER">PK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">nis</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(17)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
-                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_matkul</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
+                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_mapel</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_semester</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_tahun_ajaran</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT">nilai_tugas</TD><TD ALIGN="LEFT">DECIMAL(5,2)</TD><TD ALIGN="CENTER"> </TD></TR>
@@ -135,7 +135,7 @@ digraph LRS {
             <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3">
                 <TR><TD COLSPAN="3" BGCOLOR="#047857"><FONT COLOR="white"><B>tugas</B></FONT></TD></TR>
                 <TR><TD ALIGN="LEFT"><U>id</U></TD><TD ALIGN="LEFT">BIGINT UNSIGNED</TD><TD ALIGN="CENTER">PK</TD></TR>
-                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_matkul</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
+                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_mapel</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_kelas</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_guru</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
                 <TR><TD ALIGN="LEFT">judul</TD><TD ALIGN="LEFT">VARCHAR(255)</TD><TD ALIGN="CENTER"> </TD></TR>
@@ -173,8 +173,8 @@ digraph LRS {
                 <TR><TD ALIGN="LEFT">email_verified_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD><TD ALIGN="CENTER"> </TD></TR>
                 <TR><TD ALIGN="LEFT">password</TD><TD ALIGN="LEFT">VARCHAR(255)</TD><TD ALIGN="CENTER"> </TD></TR>
                 <TR><TD ALIGN="LEFT">role</TD><TD ALIGN="LEFT">ENUM</TD><TD ALIGN="CENTER"> </TD></TR>
-                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_guru</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
-                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">nis</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(17)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK</TD></TR>
+                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">kode_guru</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(20)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK, UK</TD></TR>
+                <TR><TD ALIGN="LEFT" BGCOLOR="#fff7ed">nis</TD><TD ALIGN="LEFT" BGCOLOR="#fff7ed">VARCHAR(17)</TD><TD ALIGN="CENTER" BGCOLOR="#fff7ed">FK, UK</TD></TR>
                 <TR><TD ALIGN="LEFT">remember_token</TD><TD ALIGN="LEFT">VARCHAR(100)</TD><TD ALIGN="CENTER"> </TD></TR>
             </TABLE>>];
     }

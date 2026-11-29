@@ -67,7 +67,7 @@ $stats = [
                 <li class="flex items-center justify-between gap-4 px-5 py-3.5">
                     <div class="min-w-0">
                         <p class="truncate text-sm font-medium text-primary-900"><?= e($item['nama_mapel'] ?? '-') ?></p>
-                        <p class="truncate text-xs text-gray-500"><?= e($item['nama_semester'] ?? '-') ?></p>
+                        <p class="truncate text-xs text-gray-500"><?= e(($item['tahun_mulai'] ?? '') . '/' . ($item['tahun_selesai'] ?? '')) ?></p>
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
                         <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-100"><?= e($item['nama_kelas'] ?? '-') ?></span>

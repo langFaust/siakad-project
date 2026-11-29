@@ -47,7 +47,7 @@ LRS ini mengacu pada `database/schema.sql`. Penanda `PK` adalah primary key, `FK
 
 | Field | Tipe | Key |
 |---|---|---|
-| kode_matkul | VARCHAR(20) | PK |
+| kode_mapel | VARCHAR(20) | PK |
 | nama_mapel | VARCHAR(255) | |
 
 ### semester
@@ -72,7 +72,7 @@ LRS ini mengacu pada `database/schema.sql`. Penanda `PK` adalah primary key, `FK
 | Field | Tipe | Key |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK |
-| kode_matkul | VARCHAR(20) | FK |
+| kode_mapel | VARCHAR(20) | FK |
 | kode_guru | VARCHAR(20) | FK |
 | kode_kelas | VARCHAR(20) | FK |
 | kode_semester | VARCHAR(20) | FK |
@@ -89,7 +89,7 @@ LRS ini mengacu pada `database/schema.sql`. Penanda `PK` adalah primary key, `FK
 |---|---|---|
 | id | BIGINT UNSIGNED | PK |
 | nis | VARCHAR(17) | FK |
-| kode_matkul | VARCHAR(20) | FK |
+| kode_mapel | VARCHAR(20) | FK |
 | kode_semester | VARCHAR(20) | FK |
 | kode_tahun_ajaran | VARCHAR(20) | FK |
 | nilai_tugas | DECIMAL(5,2) | |
@@ -98,14 +98,14 @@ LRS ini mengacu pada `database/schema.sql`. Penanda `PK` adalah primary key, `FK
 | created_at | TIMESTAMP NULL | |
 | updated_at | TIMESTAMP NULL | |
 
-Unique key: `nis`, `kode_matkul`, `kode_semester`, `kode_tahun_ajaran`.
+Unique key: `nis`, `kode_mapel`, `kode_semester`, `kode_tahun_ajaran`.
 
 ### tugas
 
 | Field | Tipe | Key |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK |
-| kode_matkul | VARCHAR(20) | FK |
+| kode_mapel | VARCHAR(20) | FK |
 | kode_kelas | VARCHAR(20) | FK |
 | kode_guru | VARCHAR(20) | FK |
 | judul | VARCHAR(255) | |
@@ -156,9 +156,9 @@ Unique key: `jadwal_id`, `nis`, `tanggal`.
 | guru | kelas | kelas.kode_guru | 1:N |
 | guru | jadwal | jadwal.kode_guru | 1:N |
 | guru | tugas | tugas.kode_guru | 1:N |
-| mata_pelajaran | jadwal | jadwal.kode_matkul | 1:N |
-| mata_pelajaran | nilai | nilai.kode_matkul | 1:N |
-| mata_pelajaran | tugas | tugas.kode_matkul | 1:N |
+| mata_pelajaran | jadwal | jadwal.kode_mapel | 1:N |
+| mata_pelajaran | nilai | nilai.kode_mapel | 1:N |
+| mata_pelajaran | tugas | tugas.kode_mapel | 1:N |
 | kelas | siswa | siswa.kode_kelas | 1:N |
 | kelas | jadwal | jadwal.kode_kelas | 1:N |
 | kelas | tugas | tugas.kode_kelas | 1:N |

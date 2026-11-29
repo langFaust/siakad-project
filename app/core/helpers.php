@@ -174,13 +174,22 @@ function role_label(?string $role): string
 }
 
 
-function nilai_akhir(mixed $tugas, mixed $uts, mixed $uas): ?float
+function nilai_akhir(mixed $tugas, mixed $uts, mixed $uas, array $bobot = []): ?float
 {
     if ($tugas === null || $tugas === '' || $uts === null || $uts === '' || $uas === null || $uas === '') {
         return null;
     }
 
-    return round(((float) $tugas * 0.30) + ((float) $uts * 0.30) + ((float) $uas * 0.40), 2);
+    $tugasWeight = (float) ($bobot['tugas'] ?? 30) / 100;
+    $utsWeight = (float) ($bobot['uts'] ?? 30) / 100;
+    $uasWeight = (float) ($bobot['uas'] ?? 40) / 100;
+
+    return round(
+        ((float) $tugas * $tugasWeight)
+        + ((float) $uts * $utsWeight)
+        + ((float) $uas * $uasWeight),
+        2
+    );
 }
 
 function predikat(mixed $nilai): string

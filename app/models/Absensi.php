@@ -35,14 +35,13 @@ class Absensi extends Model
         return Database::fetchAll(
             'SELECT a.*, jd.jam_masuk, jd.jam_keluar,
                     mp.nama_mapel, g.nama_guru, k.nama_kelas,
-                    sm.nama_semester, ta.tahun_mulai, ta.tahun_selesai
+                    ta.tahun_mulai, ta.tahun_selesai
              FROM absensi a
              JOIN jadwal jd ON jd.id = a.jadwal_id
-             JOIN mata_pelajaran mp ON mp.kode_matkul = jd.kode_matkul
+             JOIN mata_pelajaran mp ON mp.kode_mapel = jd.kode_mapel
              JOIN guru g ON g.kode_guru = jd.kode_guru
              JOIN kelas k ON k.kode_kelas = jd.kode_kelas
-             JOIN semester sm ON sm.kode_semester = jd.kode_semester
-             JOIN tahun_ajaran ta ON ta.kode_tahun_ajaran = jd.kode_tahun_ajaran
+              JOIN tahun_ajaran ta ON ta.kode_tahun_ajaran = jd.kode_tahun_ajaran
              WHERE a.nis = ?
              ORDER BY a.tanggal DESC, jd.jam_masuk ASC',
             [$nis]

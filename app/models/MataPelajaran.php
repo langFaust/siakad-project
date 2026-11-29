@@ -11,8 +11,8 @@ class MataPelajaran extends Model
 {
     protected static string $table = 'mata_pelajaran';
     protected static bool $usesTimestamps = false;
-    protected static string $primaryKey = 'kode_matkul';
-    protected static array $fillable = ['kode_matkul', 'nama_mapel'];
+    protected static string $primaryKey = 'kode_mapel';
+    protected static array $fillable = ['kode_mapel', 'nama_mapel'];
 
     public static function search(?string $keyword, int $page = 0, int $perPage = 15): array|\App\Core\Paginator
     {
@@ -21,7 +21,7 @@ class MataPelajaran extends Model
         $params = [];
 
         if ($keyword !== '') {
-            $where = ' WHERE nama_mapel LIKE ? OR kode_matkul LIKE ?';
+            $where = ' WHERE nama_mapel LIKE ? OR kode_mapel LIKE ?';
             $like = '%' . $keyword . '%';
             $params = [$like, $like];
         }

@@ -81,7 +81,7 @@ class AkunController extends Controller
 
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules(false), (int) $id);
-        $errors = $this->checkRelations($data, $errors);
+        $errors = $this->checkRelations($data, $errors, (int) $id);
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -141,7 +141,7 @@ class AkunController extends Controller
     }
 
 
-    private function checkRelations(array &$data, array $errors): array
+    private function checkRelations(array &$data, array $errors, ?int $ignoreId = null): array
     {
         if ($data['role'] === 'guru') {
             $data['nis'] = '';
@@ -150,6 +150,8 @@ class AkunController extends Controller
                 $errors['kode_guru'] = 'Kode guru wajib dipilih untuk akun guru.';
             } elseif (Guru::find($data['kode_guru']) === null) {
                 $errors['kode_guru'] = 'Data guru yang dipilih tidak ditemukan.';
+            } elseif (User::findByKodeGuru($data['kode_guru'], $ignoreId) !== null) {
+                $errors['kode_guru'] = 'Guru ini sudah memiliki akun.';
             }
         } elseif ($data['role'] === 'siswa') {
             $data['kode_guru'] = '';
@@ -158,6 +160,8 @@ class AkunController extends Controller
                 $errors['nis'] = 'Siswa wajib dipilih untuk akun siswa.';
             } elseif (Siswa::find($data['nis']) === null) {
                 $errors['nis'] = 'Data siswa yang dipilih tidak ditemukan.';
+            } elseif (User::findByNis($data['nis'], $ignoreId) !== null) {
+                $errors['nis'] = 'Siswa ini sudah memiliki akun.';
             }
         } else {
             $data['kode_guru'] = '';

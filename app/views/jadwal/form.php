@@ -3,10 +3,9 @@ $old = flash('old') ?? [];
 $errors = flash('errors') ?? [];
 $isEdit = $item !== null;
 
-$selectedMapel = old_value($old, $item ?? [], 'kode_matkul');
+$selectedMapel = old_value($old, $item ?? [], 'kode_mapel');
 $selectedGuru = old_value($old, $item ?? [], 'kode_guru');
 $selectedKelas = old_value($old, $item ?? [], 'kode_kelas');
-$selectedSemester = old_value($old, $item ?? [], 'kode_semester');
 $selectedTahun = old_value($old, $item ?? [], 'kode_tahun_ajaran');
 $selectedHari = old_value($old, $item ?? [], 'hari');
 $hariOptions = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
@@ -41,17 +40,20 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
         </div>
         <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"><?= $isEdit ? 'Mode edit' : 'Data baru' ?></span>
     </div>
+    <?php if (isset($errors['jadwal'])): ?>
+        <div class="mx-5 mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:mx-6"><?= e($errors['jadwal']) ?></div>
+    <?php endif; ?>
 
     <div class="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
         <div>
-            <label class="<?= $labelClass ?>" for="kode_matkul">Mata Pelajaran <span class="text-red-500">*</span></label>
-            <select id="kode_matkul" name="kode_matkul" class="<?= $inputClass ?> <?= isset($errors['kode_matkul']) ? $inputInvalid : $inputNormal ?>" required>
+            <label class="<?= $labelClass ?>" for="kode_mapel">Mata Pelajaran <span class="text-red-500">*</span></label>
+            <select id="kode_mapel" name="kode_mapel" class="<?= $inputClass ?> <?= isset($errors['kode_mapel']) ? $inputInvalid : $inputNormal ?>" required>
                 <option value="">-- Pilih mata pelajaran --</option>
                 <?php foreach ($mapel as $kode => $nama): ?>
                     <option value="<?= e($kode) ?>" <?= selected_if($selectedMapel, $kode) ?>><?= e($nama) ?></option>
                 <?php endforeach; ?>
             </select>
-            <?= field_error($errors, 'kode_matkul') ?>
+            <?= field_error($errors, 'kode_mapel') ?>
         </div>
 
         <div>
@@ -74,17 +76,6 @@ $labelClass = 'mb-1.5 block text-sm font-medium text-primary-900';
                 <?php endforeach; ?>
             </select>
             <?= field_error($errors, 'kode_kelas') ?>
-        </div>
-
-        <div>
-            <label class="<?= $labelClass ?>" for="kode_semester">Semester <span class="text-red-500">*</span></label>
-            <select id="kode_semester" name="kode_semester" class="<?= $inputClass ?> <?= isset($errors['kode_semester']) ? $inputInvalid : $inputNormal ?>" required>
-                <option value="">-- Pilih semester --</option>
-                <?php foreach ($semester as $kode => $nama): ?>
-                    <option value="<?= e($kode) ?>" <?= selected_if($selectedSemester, $kode) ?>><?= e($nama) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?= field_error($errors, 'kode_semester') ?>
         </div>
 
         <div>

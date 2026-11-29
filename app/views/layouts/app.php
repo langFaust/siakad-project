@@ -100,6 +100,9 @@ $navIconClass = 'w-4 text-center text-[13px]';
                 <a class="<?= nav_class('akun') ?>" href="<?= e(url('akun')) ?>">
                     <i class="fa-solid fa-user-shield <?= $navIconClass ?>"></i> Manajemen Akun
                 </a>
+                <a class="<?= nav_class('pengaturan/nilai') ?>" href="<?= e(url('pengaturan/nilai')) ?>">
+                    <i class="fa-solid fa-sliders <?= $navIconClass ?>"></i> Bobot Penilaian
+                </a>
             <?php elseif ($role === 'guru'): ?>
                 <p class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Akademik</p>
                 <a class="<?= nav_class('guru/jadwal') ?>" href="<?= e(url('guru/jadwal')) ?>">
@@ -195,6 +198,9 @@ $navIconClass = 'w-4 text-center text-[13px]';
                         <div class="p-1.5">
                             <a class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-primary-900" href="<?= e(url($home)) ?>">
                                 <i class="fa-solid fa-border-all w-4 text-center text-xs"></i> Dashboard
+                            </a>
+                            <a class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-primary-900" href="<?= e(url('profil/password')) ?>">
+                                <i class="fa-solid fa-key w-4 text-center text-xs"></i> Ubah Password
                             </a>
                             <form method="post" action="<?= e(url('logout')) ?>">
                                 <?= csrf_field() ?>

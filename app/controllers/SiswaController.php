@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Models\Kelas;
 use App\Models\Siswa;
+use App\Models\User;
 
 class SiswaController extends Controller
 {
@@ -42,6 +44,9 @@ class SiswaController extends Controller
     {
         $data = $this->formData();
         $errors = $this->validate($data, $this->rules());
+        if (!$this->isValidDate($data['tanggal_lahir'])) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
+        }
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -49,7 +54,20 @@ class SiswaController extends Controller
             $this->redirect('siswa/create');
         }
 
-        Siswa::create($data);
+        try {
+            Database::beginTransaction();
+            Siswa::create($data);
+            User::createForSiswa($data);
+            Database::commit();
+        } catch (\Throwable $exception) {
+            if (Database::connection()->inTransaction()) {
+                Database::rollBack();
+            }
+            flash('error', 'Data siswa dan akun login gagal dibuat. Tidak ada data yang disimpan.');
+            flash('old', $data);
+            $this->redirect('siswa/create');
+        }
+
         flash('success', 'Data siswa berhasil ditambahkan.');
         $this->redirect('siswa');
     }
@@ -81,6 +99,9 @@ class SiswaController extends Controller
         $data = $this->formData();
         $data['nis'] = $nis;
         $errors = $this->validate($data, $this->rules(), $nis);
+        if (!$this->isValidDate($data['tanggal_lahir'])) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
+        }
 
         if ($errors !== []) {
             flash('errors', $errors);
@@ -88,7 +109,20 @@ class SiswaController extends Controller
             $this->redirect('siswa/' . $nis . '/edit');
         }
 
-        Siswa::update($nis, $data);
+        try {
+            Database::beginTransaction();
+            Siswa::update($nis, $data);
+            User::syncSiswa($nis, $data['nama']);
+            Database::commit();
+        } catch (\Throwable $exception) {
+            if (Database::connection()->inTransaction()) {
+                Database::rollBack();
+            }
+            flash('error', 'Data siswa gagal diperbarui.');
+            flash('old', $data);
+            $this->redirect('siswa/' . $nis . '/edit');
+        }
+
         flash('success', 'Data siswa berhasil diperbarui.');
         $this->redirect('siswa');
     }
@@ -133,5 +167,14 @@ class SiswaController extends Controller
             'alamat'        => 'required',
             'kode_kelas'    => 'required|exists:kelas,kode_kelas',
         ];
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $matches)) {
+            return false;
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]);
     }
 }

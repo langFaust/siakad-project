@@ -29,7 +29,7 @@
             <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                 <tr>
                     <th scope="col" class="hidden w-16 px-5 py-3 font-semibold sm:table-cell">No</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Kode Matkul</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Kode Mapel</th>
                     <th scope="col" class="px-5 py-3 font-semibold">Nama Mata Pelajaran</th>
                     <th scope="col" class="w-28 px-5 py-3 text-right font-semibold">Aksi</th>
                 </tr>
@@ -50,15 +50,15 @@
                     <tr class="transition-colors hover:bg-gray-50/70">
                         <td class="hidden px-5 py-3.5 text-gray-500 sm:table-cell"><?= $paginator->from() + $index ?></td>
                         <td class="px-5 py-3.5">
-                            <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-100"><?= e($item['kode_matkul']) ?></span>
+                            <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-100"><?= e($item['kode_mapel']) ?></span>
                         </td>
                         <td class="px-5 py-3.5 font-medium text-primary-900"><?= e($item['nama_mapel']) ?></td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center justify-end gap-1.5">
-                                <a href="<?= e(url('mata-pelajaran/' . $item['kode_matkul'] . '/edit')) ?>" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700" title="Edit" aria-label="Edit <?= e($item['nama_mapel']) ?>">
+                                <a href="<?= e(url('mata-pelajaran/' . $item['kode_mapel'] . '/edit')) ?>" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700" title="Edit" aria-label="Edit <?= e($item['nama_mapel']) ?>">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </a>
-                                <form method="post" action="<?= e(url('mata-pelajaran/' . $item['kode_matkul'] . '/delete')) ?>" class="inline-flex" data-confirm="Hapus mata pelajaran <?= e($item['nama_mapel']) ?>?">
+                                <form method="post" action="<?= e(url('mata-pelajaran/' . $item['kode_mapel'] . '/delete')) ?>" class="inline-flex" data-confirm="Hapus mata pelajaran <?= e($item['nama_mapel']) ?>?">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-500 transition-colors hover:bg-red-50 hover:text-red-600" title="Hapus" aria-label="Hapus <?= e($item['nama_mapel']) ?>">
                                         <i class="fa-solid fa-trash text-xs"></i>

@@ -76,7 +76,7 @@ class MataPelajaranController extends Controller
         }
 
         $data = $this->formData();
-        $data['kode_matkul'] = $kode;
+        $data['kode_mapel'] = $kode;
         $errors = $this->validate($data, $this->rules(), $kode);
 
         if ($errors !== []) {
@@ -109,7 +109,7 @@ class MataPelajaranController extends Controller
     private function formData(): array
     {
         return [
-            'kode_matkul' => trim((string) ($_POST['kode_matkul'] ?? '')),
+            'kode_mapel'  => trim((string) ($_POST['kode_mapel'] ?? '')),
             'nama_mapel'  => trim((string) ($_POST['nama_mapel'] ?? '')),
         ];
     }
@@ -117,8 +117,8 @@ class MataPelajaranController extends Controller
     private function rules(): array
     {
         return [
-            'kode_matkul' => 'required|max:20|unique:mata_pelajaran,kode_matkul,kode_matkul',
-            'nama_mapel'  => 'required|max:255|unique:mata_pelajaran,nama_mapel,kode_matkul',
+            'kode_mapel'  => 'required|max:20|unique:mata_pelajaran,kode_mapel,kode_mapel',
+            'nama_mapel'  => 'required|max:255|unique:mata_pelajaran,nama_mapel,kode_mapel',
         ];
     }
 }

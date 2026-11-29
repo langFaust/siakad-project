@@ -1,105 +1,85 @@
 <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
     <div>
-        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Penilaian</span>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary-900">Rekap Nilai</h1>
-        <p class="mt-1 text-sm text-gray-500">Rekap nilai seluruh siswa pada kelas dan mata pelajaran yang Anda ajar.</p>
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Penilaian Guru</span>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary-900">Rekap Nilai Kelas</h1>
+        <p class="mt-1 text-sm text-gray-500">Lihat kelengkapan nilai seluruh siswa pada kelas dan mata pelajaran yang Anda ajar.</p>
     </div>
-    <div>
-        <a href="<?= e(url('guru/nilai')) ?>" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-            <i class="fa-solid fa-pen-to-square text-xs"></i> Input Nilai
-        </a>
-    </div>
+    <a href="<?= e(url('guru/nilai')) ?>" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-800">
+        <i class="fa-solid fa-pen-to-square text-xs"></i> Input Nilai
+    </a>
 </div>
 
-<div class="mb-4 grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
-    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-card">
-        <div class="flex items-start justify-between gap-4">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total Nilai</p>
-                <p class="mt-2 text-2xl font-semibold tracking-tight text-primary-900"><?= count($items) ?></p>
-            </div>
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-                <i class="fa-solid fa-table-list text-sm"></i>
-            </span>
+<div class="mb-4 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card">
+    <form method="get" action="<?= e(url('guru/nilai/rekap')) ?>" class="grid gap-4 p-5 sm:grid-cols-4 sm:items-end">
+        <div class="sm:col-span-2">
+            <label class="mb-1.5 block text-sm font-medium text-primary-900" for="jadwal">Mata Pelajaran</label>
+            <select class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-primary-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="jadwal" name="jadwal" required>
+                <option value="">-- Pilih jadwal --</option>
+                <?php foreach ($jadwalOptions as $id => $label): ?>
+                    <option value="<?= (int) $id ?>" <?= selected_if($selectedId, $id) ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
-    </div>
-    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-card">
-        <div class="flex items-start justify-between gap-4">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Rata-rata Akhir</p>
-                <p class="mt-2 text-2xl font-semibold tracking-tight text-primary-900"><?= $rataRata === null ? '-' : e((string) $rataRata) ?></p>
-            </div>
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-                <i class="fa-solid fa-chart-line text-sm"></i>
-            </span>
+        <div>
+            <label class="mb-1.5 block text-sm font-medium text-primary-900" for="semester">Semester Penilaian</label>
+            <select class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-primary-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="semester" name="semester" required>
+                <?php foreach ($semesterOptions as $kode => $nama): ?>
+                    <option value="<?= e($kode) ?>" <?= selected_if($selectedSemester, $kode) ?>><?= e($nama) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
-    </div>
+        <button class="inline-flex h-[42px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary-800" type="submit"><i class="fa-solid fa-filter text-xs"></i> Tampilkan</button>
+    </form>
 </div>
 
-<div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
-        <div class="flex items-center gap-2 text-sm font-semibold text-primary-900">
-            <i class="fa-solid fa-table-list text-xs text-gray-400"></i>
-            <span>Rekap Penilaian</span>
-        </div>
-        <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-100"><?= count($items) ?> baris</span>
+<?php if ($selectedJadwal === null): ?>
+    <div class="rounded-xl border border-gray-200 bg-white px-5 py-16 text-center text-sm text-gray-400 shadow-card">Pilih jadwal untuk melihat rekap nilai.</div>
+<?php else: ?>
+    <div class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-card"><p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total Siswa</p><p class="mt-1 text-2xl font-semibold text-primary-900"><?= count($items) ?></p></div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Lengkap</p><p class="mt-1 text-2xl font-semibold text-emerald-800"><?= $lengkap ?></p></div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4"><p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Belum Lengkap</p><p class="mt-1 text-2xl font-semibold text-amber-800"><?= $belumLengkap ?></p></div>
+        <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-card"><p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Rata-rata Akhir</p><p class="mt-1 text-2xl font-semibold text-primary-900"><?= $rataRata === null ? '-' : e((string) $rataRata) ?></p></div>
     </div>
-    <div class="overflow-x-auto">
-        <table class="w-full min-w-[1080px] text-left text-sm">
-            <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
-                <tr>
-                    <th scope="col" class="w-14 px-5 py-3 font-semibold">No</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Kelas</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">NIS</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Nama Siswa</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Mata Pelajaran</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Semester</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Tahun</th>
-                    <th scope="col" class="px-5 py-3 text-center font-semibold">Tugas</th>
-                    <th scope="col" class="px-5 py-3 text-center font-semibold">UTS</th>
-                    <th scope="col" class="px-5 py-3 text-center font-semibold">UAS</th>
-                    <th scope="col" class="px-5 py-3 text-center font-semibold">Akhir</th>
-                    <th scope="col" class="px-5 py-3 text-center font-semibold">Predikat</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                <?php if ($items === []): ?>
+
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
+            <div><p class="text-sm font-semibold text-primary-900"><?= e($selectedJadwal['nama_mapel'] ?? '-') ?> &middot; <?= e($selectedJadwal['nama_kelas'] ?? '-') ?></p><p class="mt-1 text-xs text-gray-500"><?= e($semesterOptions[$selectedSemester] ?? '-') ?> &middot; <?= e(($selectedJadwal['tahun_mulai'] ?? '') . '/' . ($selectedJadwal['tahun_selesai'] ?? '')) ?></p></div>
+            <span class="text-xs text-gray-500">Bobot <?= e((string) $bobot['tugas']) ?>% / <?= e((string) $bobot['uts']) ?>% / <?= e((string) $bobot['uas']) ?>%</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[1000px] text-left text-sm">
+                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                     <tr>
-                        <td colspan="12" class="px-5 py-12">
-                            <div class="flex flex-col items-center gap-2 text-center text-sm text-gray-400">
-                                <i class="fa-solid fa-table-list text-xl"></i>
-                                Belum ada nilai yang diinput.
-                            </div>
-                        </td>
+                        <th class="w-12 px-5 py-3 font-semibold">No</th>
+                        <th class="px-5 py-3 font-semibold">NIS</th>
+                        <th class="px-5 py-3 font-semibold">Nama Siswa</th>
+                        <th class="px-5 py-3 text-center font-semibold">Rata-rata Tugas</th>
+                        <th class="px-5 py-3 text-center font-semibold">UTS</th>
+                        <th class="px-5 py-3 text-center font-semibold">UAS</th>
+                        <th class="px-5 py-3 text-center font-semibold">Nilai Akhir</th>
+                        <th class="px-5 py-3 text-center font-semibold">Status</th>
+                        <th class="px-5 py-3 text-center font-semibold">Aksi</th>
                     </tr>
-                <?php endif; ?>
-
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                <?php if ($items === []): ?><tr><td colspan="9" class="px-5 py-12 text-center text-sm text-gray-400">Belum ada siswa atau hasil pencarian tidak ditemukan.</td></tr><?php endif; ?>
                 <?php foreach ($items as $index => $item): ?>
-                    <?php $akhir = nilai_akhir($item['nilai_tugas'], $item['nilai_uts'], $item['nilai_uas']); ?>
+                    <?php $akhir = nilai_akhir($item['nilai_tugas'], $item['nilai_uts'], $item['nilai_uas'], $bobot); ?>
                     <tr class="transition-colors hover:bg-gray-50/70">
                         <td class="px-5 py-3.5 text-gray-500"><?= $index + 1 ?></td>
-                        <td class="px-5 py-3.5">
-                            <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"><?= e($item['nama_kelas'] ?? '-') ?></span>
-                        </td>
-                        <td class="px-5 py-3.5 text-xs text-gray-500"><?= e($item['nis']) ?></td>
+                        <td class="px-5 py-3.5 text-xs font-medium text-primary-700"><?= e($item['nis']) ?></td>
                         <td class="px-5 py-3.5 font-medium text-primary-900"><?= e($item['nama']) ?></td>
-                        <td class="px-5 py-3.5 text-gray-500"><?= e($item['nama_mapel']) ?></td>
-                        <td class="px-5 py-3.5 text-gray-500"><?= e($item['nama_semester']) ?></td>
-                        <td class="px-5 py-3.5 text-xs text-gray-500"><?= e(($item['tahun_mulai'] ?? '') . '/' . ($item['tahun_selesai'] ?? '')) ?></td>
-                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_tugas'] === null ? '-' : e((string) (float) $item['nilai_tugas']) ?></td>
-                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_uts'] === null ? '-' : e((string) (float) $item['nilai_uts']) ?></td>
-                        <td class="px-5 py-3.5 text-center text-gray-500"><?= $item['nilai_uas'] === null ? '-' : e((string) (float) $item['nilai_uas']) ?></td>
-                        <td class="px-5 py-3.5 text-center">
-                            <?php if ($akhir === null): ?>
-                                <span class="text-gray-400">-</span>
-                            <?php else: ?>
-                                <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset <?= $akhir >= 75 ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-amber-50 text-amber-700 ring-amber-100' ?>"><?= e((string) $akhir) ?></span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="px-5 py-3.5 text-center text-xs font-semibold text-primary-900"><?= e(predikat($akhir)) ?></td>
+                        <td class="px-5 py-3.5 text-center"><?= $item['nilai_tugas'] === null ? '-' : e((string) $item['nilai_tugas']) ?></td>
+                        <td class="px-5 py-3.5 text-center"><?= $item['nilai_uts'] === null ? '-' : e((string) $item['nilai_uts']) ?></td>
+                        <td class="px-5 py-3.5 text-center"><?= $item['nilai_uas'] === null ? '-' : e((string) $item['nilai_uas']) ?></td>
+                        <td class="px-5 py-3.5 text-center font-semibold"><?= $akhir === null ? '-' : e((string) $akhir) ?></td>
+                        <td class="px-5 py-3.5 text-center"><?php if ($akhir === null): ?><span class="inline-flex rounded-md bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">Belum lengkap</span><?php else: ?><span class="inline-flex rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">Lengkap</span><?php endif; ?></td>
+                        <td class="px-5 py-3.5 text-center"><a class="text-xs font-semibold text-primary-700 hover:text-primary-900" href="<?= e(url('guru/nilai?jadwal=' . $selectedId . '&semester=' . rawurlencode($selectedSemester) . '&q=' . rawurlencode((string) $item['nis']))) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
+<?php endif; ?>

@@ -6,9 +6,9 @@ $old = is_array($old) ? $old : [];
 $action = $action ?? 'login';
 
 $demoAccounts = $demos ?? [
-    'admin' => ['email' => 'admin@siakad.test', 'password' => 'admin123'],
-    'guru'  => ['email' => 'guru@siakad.test', 'password' => 'guru123'],
-    'siswa' => ['email' => 'siswa@siakad.test', 'password' => 'siswa123'],
+    'admin' => ['identifier' => 'admin@siakad.test', 'password' => 'admin123'],
+    'guru'  => ['identifier' => '19850101', 'password' => 'guru123'],
+    'siswa' => ['identifier' => '2024001', 'password' => 'siswa123'],
 ];
 
 $inputBase = 'block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-primary-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:ring-1';
@@ -26,29 +26,29 @@ $inputBase = 'block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-p
 <div class="mb-6 text-center">
     <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Masuk ke akun</span>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary-900">Selamat datang kembali</h1>
-    <p class="mt-1 text-sm text-gray-500">Masukkan email dan password Anda. Sistem akan mengarahkan ke halaman sesuai peran akun.</p>
+    <p class="mt-1 text-sm text-gray-500">Admin masuk dengan email, guru dengan 8 angka pertama NIP, dan siswa dengan NIS. Sistem akan mengarahkan ke halaman sesuai peran akun.</p>
 </div>
 
 <form method="post" action="<?= e(url($action)) ?>" class="space-y-5">
     <?= csrf_field() ?>
 
     <div>
-        <label class="mb-1.5 block text-sm font-medium text-primary-900" for="email">Email</label>
+        <label class="mb-1.5 block text-sm font-medium text-primary-900" for="identifier">Email / NIP / NIS</label>
         <div class="relative">
-            <i class="fa-solid fa-envelope pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+            <i class="fa-solid fa-user pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
             <input
-                type="email"
-                class="<?= $inputBase ?> <?= isset($errors['email']) ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-primary focus:ring-primary' ?> pl-9"
-                id="email"
-                name="email"
-                value="<?= e($old['email'] ?? '') ?>"
-                placeholder="nama@siakad.test"
-                autocomplete="email"
+                type="text"
+                class="<?= $inputBase ?> <?= isset($errors['identifier']) ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-primary focus:ring-primary' ?> pl-9"
+                id="identifier"
+                name="identifier"
+                value="<?= e($old['identifier'] ?? '') ?>"
+                placeholder="Email admin, 8 angka pertama NIP guru, atau NIS siswa"
+                autocomplete="username"
                 required
                 autofocus
             >
         </div>
-        <?= field_error($errors, 'email') ?>
+        <?= field_error($errors, 'identifier') ?>
     </div>
 
     <div>
@@ -87,7 +87,7 @@ $inputBase = 'block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-p
         <?php foreach ($demoAccounts as $label => $demo): ?>
             <?php $roleLabel = ucfirst((string) $label); ?>
             <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <span class="text-gray-500"><strong class="font-semibold text-primary-900"><?= e($roleLabel) ?></strong> &middot; <code class="text-gray-600"><?= e($demo['email']) ?></code></span>
+                <span class="text-gray-500"><strong class="font-semibold text-primary-900"><?= e($roleLabel) ?></strong> &middot; <code class="text-gray-600"><?= e($demo['identifier']) ?></code></span>
                 <code class="font-medium text-gray-600"><?= e($demo['password']) ?></code>
             </div>
         <?php endforeach; ?>
